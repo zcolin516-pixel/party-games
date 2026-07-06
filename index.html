@@ -1,0 +1,4351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>派对游戏厅 · 派对游戏合集</title>
+<style>
+/* ==================== 基础 ==================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #6c5ce7;
+  --primary-dark: #5a4bd1;
+  --accent: #fd79a8;
+  --bg: #f8f9fc;
+  --card: #ffffff;
+  --text: #2d3436;
+  --text-light: #636e72;
+  --success: #00b894;
+  --warning: #fdcb6e;
+  --danger: #e17055;
+  --shadow: 0 8px 30px rgba(108,92,231,0.12);
+  --shadow-heavy: 0 12px 40px rgba(0,0,0,0.2);
+  --gradient-bg: linear-gradient(135deg, #a29bfe 0%, #fd79a8 100%);
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--gradient-bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: var(--text);
+}
+.hidden { display: none !important; }
+
+/* ==================== 页面容器 ==================== */
+.page-center {
+  width: 100%;
+  max-width: 720px;
+}
+.page-full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--gradient-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.page-full-inner {
+  width: 100%;
+  max-width: 720px;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow-heavy);
+}
+/* 设置页也全屏跳转 */
+.setup-page {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--gradient-bg);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.setup-page-inner {
+  width: 100%;
+  max-width: 720px;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow-heavy);
+}
+.setup-page-inner .hall-header {
+  color: white;
+  margin-bottom: 24px;
+}
+.setup-page-inner .hall-header h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.setup-page-inner .hall-header p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* ==================== 大厅页 ==================== */
+.hall-header {
+  text-align: center;
+  color: white;
+  margin-bottom: 24px;
+}
+.hall-header h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+.hall-header p {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+.hall-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.game-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 2px solid #e9ecf2;
+  background: #fafbff;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+.game-entry:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(108,92,231,0.15);
+}
+.game-entry:last-child { margin-bottom: 0; }
+.game-entry .icon {
+  font-size: 40px;
+  width: 56px;
+  text-align: center;
+}
+.game-entry .info h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.game-entry .info p {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+.game-entry .play-arrow {
+  font-size: 20px;
+  color: var(--primary);
+  margin-left: auto;
+}
+
+/* ==================== 设置面板通用 ==================== */
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 10px;
+  margin-top: 16px;
+}
+.section-label:first-child { margin-top: 0; }
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.opt-row {
+  display: flex;
+  gap: 8px;
+}
+.opt-btn {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #e9ecf2;
+  border-radius: 12px;
+  background: #fafbff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.2s;
+  color: var(--text);
+}
+.opt-btn:hover { border-color: var(--primary); }
+.opt-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: transparent;
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.category-chip {
+  padding: 10px 6px;
+  border: 2px solid #e9ecf2;
+  border-radius: 14px;
+  background: #fafbff;
+  cursor: pointer;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+  user-select: none;
+}
+.category-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+.category-chip.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border-color: transparent;
+}
+.category-chip .emoji { display: block; font-size: 20px; margin-bottom: 2px; }
+.start-btn {
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  letter-spacing: 1px;
+}
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(108,92,231,0.35); }
+.start-btn:active { transform: translateY(0); }
+.back-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid #e9ecf2;
+  border-radius: 14px;
+  background: #fafbff;
+  color: var(--text-light);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.back-btn:hover { border-color: var(--primary); color: var(--primary); }
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.input-row input {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #e9ecf2;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.input-row input:focus { outline: none; border-color: var(--primary); }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: #fafbff;
+  border-radius: 12px;
+  margin-top: 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+.switch {
+  width: 40px; height: 22px;
+  background: #dfe6e9;
+  border-radius: 20px;
+  position: relative;
+  transition: background 0.2s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  background: white;
+  border-radius: 50%;
+  top: 2px; left: 2px;
+  transition: left 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.switch.on { background: var(--primary); }
+.switch.on::after { left: 20px; }
+.custom-textarea {
+  width: 100%;
+  height: 80px;
+  border: 2px solid #e9ecf2;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  margin-top: 10px;
+}
+.custom-textarea.show { display: block; }
+.custom-textarea.hide { display: none; }
+
+/* ==================== 游戏通用 ==================== */
+.game-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.timer-display {
+  font-size: 48px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  line-height: 1;
+}
+.timer-display.warning { color: var(--danger); animation: pulse 0.5s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.score-display { text-align: right; }
+.score-display .label { font-size: 12px; color: var(--text-light); }
+.score-display .value { font-size: 28px; font-weight: 800; color: var(--success); }
+.word-stage {
+  background: linear-gradient(135deg, #f8f9fc, #f0f1f8);
+  border-radius: 20px;
+  padding: 50px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.word-category-tag {
+  position: relative;
+  font-size: 12px;
+  color: var(--text-light);
+  background: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.word-text {
+  position: relative;
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 4px;
+  word-break: break-all;
+  line-height: 1.2;
+  transition: all 0.3s;
+}
+.word-text.anim-correct {
+  animation: animCorrect 0.5s ease-out;
+  color: var(--success);
+}
+.word-text.anim-skip {
+  animation: animSkip 0.4s ease-out;
+  color: var(--danger);
+}
+@keyframes animCorrect {
+  0%{transform:scale(1)} 30%{transform:scale(1.3)} 60%{transform:scale(0.9)} 100%{transform:scale(1)}
+}
+@keyframes animSkip {
+  0%{transform:translateX(0);opacity:1} 100%{transform:translateX(-30px);opacity:0.5}
+}
+.word-hint {
+  position: relative;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 14px;
+}
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.action-btn {
+  padding: 16px 8px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s;
+  letter-spacing: 1px;
+}
+.action-btn:active { transform: scale(0.96); }
+.btn-skip { background: #ffeaa7; color: #6c5b14; }
+.btn-correct { background: #b2f7c5; color: #0a6b3a; }
+.btn-end { background: #fab1a0; color: #8b2c1a; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); }
+
+/* 双队得分条 */
+.team-score-bar {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #fafbff;
+  border-radius: 14px;
+}
+.team-score-item {
+  text-align: center;
+  padding: 8px 16px;
+  border-radius: 12px;
+  min-width: 100px;
+}
+.team-score-item.team-a { background: #dfe6fd; }
+.team-score-item.team-b { background: #ffeaa7; }
+.team-score-item .team-name { font-size: 12px; font-weight: 600; }
+.team-score-item .team-score { font-size: 24px; font-weight: 800; }
+.team-score-item.current { box-shadow: 0 0 0 3px var(--primary); }
+
+/* ==================== 倒计时遮罩 ==================== */
+.cd-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.cd-overlay.active { display: flex; }
+.cd-number {
+  font-size: 160px;
+  font-weight: 900;
+  color: white;
+  animation: cdAnim 1s ease-out;
+}
+@keyframes cdAnim { 0%{transform:scale(2);opacity:0} 50%{transform:scale(1);opacity:1} 100%{transform:scale(0.8);opacity:0.5} }
+
+/* ==================== 结算页 ==================== */
+.result .emoji-big { font-size: 60px; margin-bottom: 12px; }
+.result h2 { font-size: 24px; margin-bottom: 8px; }
+.result .final-score { font-size: 64px; font-weight: 900; color: var(--primary); margin: 16px 0; line-height: 1; }
+.result .sub-text { color: var(--text-light); font-size: 14px; margin-bottom: 24px; }
+.result-stats { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+.stat-item .num { font-size: 24px; font-weight: 800; }
+.stat-item .label { font-size: 12px; color: var(--text-light); }
+.stat-item.skip .num { color: var(--warning); }
+.stat-item.correct .num { color: var(--success); }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vs-result {
+  display: flex; justify-content: center; gap: 32px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #fafbff;
+  border-radius: 16px;
+}
+.vs-item { text-align: center; }
+.vs-item .vs-name { font-size: 14px; font-weight: 600; }
+.vs-item .vs-score { font-size: 48px; font-weight: 900; line-height: 1; }
+.vs-item.winner .vs-score { color: var(--success); }
+.vs-item.loser .vs-score { color: var(--text-light); }
+
+/* ==================== 谁是卧底 ==================== */
+.uc-player-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.uc-player-btn {
+  padding: 12px 8px;
+  border: 2px solid #e9ecf2;
+  border-radius: 14px;
+  background: #fafbff;
+  cursor: pointer;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.uc-player-btn:hover { border-color: var(--primary); }
+.uc-player-btn.eliminated {
+  background: #fab1a0; color: #8b2c1a; border-color: transparent; opacity: 0.7;
+}
+.uc-player-btn.voted {
+  border-color: var(--accent); background: #ffeef5;
+}
+.uc-word-display {
+  text-align: center;
+  padding: 40px 24px;
+  background: linear-gradient(135deg, #f8f9fc, #f0f1f8);
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+.uc-word-display .uc-word {
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 4px;
+}
+.uc-word-display .uc-label {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+.uc-round-info {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+.uc-reveal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.uc-reveal-item {
+  padding: 10px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.uc-reveal-item.normal-word { background: #b2f7c5; color: #0a6b3a; }
+.uc-reveal-item.undercover-word { background: #fab1a0; color: #8b2c1a; }
+.uc-reveal-item.blank-word { background: #dfe6e9; color: var(--text-light); }
+
+.history-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e9ecf2;
+  font-size: 13px;
+}
+.history-item:last-child { border-bottom: none; }
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 480px) {
+  .word-text { font-size: 44px; }
+  .timer-display { font-size: 36px; }
+  .hall-header h1 { font-size: 22px; }
+  .category-grid { grid-template-columns: repeat(2, 1fr); }
+  .uc-word-display .uc-word { font-size: 36px; }
+}
+
+
+/* ==================== 1. 渐变卡片入场动画 ==================== */
+.setup-page, .page-full {
+  animation: slideUp 0.35s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.hall-card {
+  animation: fadeIn 0.4s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== 2. 游戏入口卡片渐变背景 ==================== */
+.game-entry {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 18px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  color: white;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.game-entry:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+}
+.game-entry .info h3 { color: white; font-size: 17px; }
+.game-entry .info p { color: rgba(255,255,255,0.85); }
+.game-entry .play-arrow { color: rgba(255,255,255,0.9); font-size: 22px; }
+
+.game-entry.guess-entry {
+  background: linear-gradient(135deg, #6c5ce7, #fd79a8);
+}
+.game-entry.relay-entry {
+  background: linear-gradient(135deg, #0984e3, #00cec9);
+}
+.game-entry.uc-entry {
+  background: linear-gradient(135deg, #e17055, #fdcb6e);
+}
+.game-entry.turtle-entry {
+  background: linear-gradient(135deg, #00b894, #55efc4);
+}
+.game-entry.tod-entry {
+  background: linear-gradient(135deg, #e84393, #fd79a8);
+}
+.game-entry.bomb-entry {
+  background: linear-gradient(135deg, #d63031, #e17055);
+}
+
+/* ==================== 3. 词语展示区毛玻璃质感 ==================== */
+.word-stage {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3);
+  box-shadow: 0 8px 32px rgba(108,92,231,0.15);
+}
+.setup-page-inner, .page-full-inner {
+  backdrop-filter: blur(0);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ==================== 4. 按钮涟漪 + 微浮交互 ==================== */
+.action-btn, .start-btn, .back-btn, .opt-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.action-btn:hover, .start-btn:hover {
+  transform: translateY(-2px);
+}
+.action-btn:active, .opt-btn:active {
+  transform: scale(0.97);
+}
+/* 涟漪效果 */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  transform: scale(0);
+  animation: rippleAnim 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* ==================== 5. 环形进度条 ==================== */
+.timer-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.timer-ring {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+.timer-ring svg {
+  transform: rotate(-90deg);
+}
+.timer-ring .ring-bg {
+  fill: none;
+  stroke: #e9ecf2;
+  stroke-width: 4;
+}
+.timer-ring .ring-progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s linear, stroke 0.3s;
+}
+.timer-ring .ring-progress.warning {
+  stroke: var(--danger);
+}
+.timer-ring .ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.timer-ring .ring-text.warning {
+  color: var(--danger);
+  animation: pulse 0.5s infinite;
+}
+
+/* ==================== 6. 粒子庆祝效果 ==================== */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: confettiFall 3s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti-piece:nth-child(odd) { border-radius: 50%; }
+.confetti-piece:nth-child(even) { border-radius: 2px; }
+
+/* ==================== 7. 海龟汤 ==================== */
+.turtle-soup-display {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3);
+  box-shadow: 0 8px 32px rgba(0,184,148,0.15);
+  border-radius: 20px;
+  padding: 32px 24px;
+  margin-bottom: 20px;
+  position: relative;
+}
+.turtle-soup-display .soup-label {
+  font-size: 12px;
+  color: var(--text-light);
+  background: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.turtle-soup-display .soup-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.turtle-soup-display .soup-diff-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.soup-diff-easy { background: #b2f7c5; color: #0a6b3a; }
+.soup-diff-medium { background: #ffeaa7; color: #6c5b14; }
+.soup-diff-hard { background: #fab1a0; color: #8b2c1a; }
+
+.turtle-qa-area {
+  margin-bottom: 20px;
+}
+.turtle-qa-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  padding-right: 4px;
+}
+.turtle-qa-list::-webkit-scrollbar { width: 4px; }
+.turtle-qa-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+.qa-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  animation: fadeIn 0.3s ease-out;
+}
+.qa-item.qa-yes { background: rgba(0,184,148,0.1); border-left: 3px solid var(--success); }
+.qa-item.qa-no { background: rgba(225,112,85,0.1); border-left: 3px solid var(--danger); }
+.qa-item.qa-na { background: rgba(99,110,114,0.08); border-left: 3px solid var(--text-light); }
+.qa-item .qa-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.qa-item .qa-content { flex: 1; }
+.qa-item .qa-question { font-weight: 600; color: var(--text); }
+.qa-item .qa-answer { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+.turtle-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.turtle-input-row input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 2px solid #e9ecf2;
+  border-radius: 14px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.turtle-input-row input:focus { outline: none; border-color: var(--primary); }
+.turtle-input-row button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s;
+  white-space: nowrap;
+}
+.turtle-input-row button:active { transform: scale(0.96); }
+
+.turtle-answer-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.turtle-answer-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: 2px solid #e9ecf2;
+  border-radius: 14px;
+  background: #fafbff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.turtle-answer-btn:hover { transform: translateY(-2px); }
+.turtle-answer-btn:active { transform: scale(0.97); }
+.turtle-answer-btn.ans-yes { background: #b2f7c5; color: #0a6b3a; border-color: transparent; }
+.turtle-answer-btn.ans-no { background: #fab1a0; color: #8b2c1a; border-color: transparent; }
+.turtle-answer-btn.ans-na { background: #dfe6e9; color: #636e72; border-color: transparent; }
+
+.turtle-bottom-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.turtle-reveal .soup-full {
+  background: linear-gradient(135deg, rgba(0,184,148,0.1), rgba(85,239,196,0.1));
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text);
+  border-left: 4px solid var(--success);
+}
+.turtle-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0;
+}
+.turtle-stats .t-stat { text-align: center; }
+.turtle-stats .t-num { font-size: 24px; font-weight: 800; }
+.turtle-stats .t-label { font-size: 12px; color: var(--text-light); }
+.turtle-stats .t-yes .t-num { color: var(--success); }
+.turtle-stats .t-no .t-num { color: var(--danger); }
+.turtle-stats .t-na .t-num { color: var(--text-light); }
+
+.turtle-pending-question {
+  background: rgba(108,92,231,0.08);
+  border: 2px solid rgba(108,92,231,0.2);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  animation: fadeIn 0.3s ease-out;
+}
+.turtle-pending-question .pq-label {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.turtle-pending-question .pq-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* 海龟汤 题目预览卡片 */
+.soup-preview-card {
+  background: #fafbff;
+  border: 2px solid #e9ecf2;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.soup-preview-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.soup-preview-card.active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,92,231,0.15); }
+.soup-preview-card .spc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.soup-preview-card .spc-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+  line-height: 1.5;
+}
+.soup-preview-card .spc-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.soup-preview-card .spc-category {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* ==================== 7. 真心话大冒险 ==================== */
+.tod-spinner-wrap {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 20px auto;
+}
+.tod-spinner {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(232,67,147,0.25);
+}
+.tod-spinner.spinning {
+  transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+.tod-spinner .slice {
+  position: absolute;
+  width: 0;
+  height: 0;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 0;
+}
+.tod-spinner .slice-content {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.tod-pointer {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 24px solid var(--text);
+  z-index: 10;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+.tod-center-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid var(--primary);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: transform 0.2s;
+}
+.tod-center-btn:hover { transform: translate(-50%, -50%) scale(1.08); }
+.tod-center-btn:active { transform: translate(-50%, -50%) scale(0.95); }
+.tod-center-btn.disabled { pointer-events: none; opacity: 0.6; }
+
+.tod-result-card {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 24px;
+  padding: 32px 24px;
+  text-align: center;
+  margin: 20px 0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+.tod-result-card .tod-type-badge {
+  display: inline-block;
+  padding: 6px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.tod-type-truth { background: #dfe6fd; color: #6c5ce7; }
+.tod-type-dare { background: #ffeef5; color: #e84393; }
+.tod-result-card .tod-content {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.tod-result-card .tod-target {
+  font-size: 14px;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+.tod-history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.tod-history-item.truth-item { background: rgba(108,92,231,0.08); }
+.tod-history-item.dare-item { background: rgba(232,67,147,0.08); }
+.tod-history-item .th-icon { font-size: 18px; }
+.tod-history-item .th-text { flex: 1; color: var(--text); font-weight: 500; }
+.tod-history-item .th-player { color: var(--text-light); font-size: 12px; }
+
+/* ==================== 8. 数字炸弹 ==================== */
+.bomb-display {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(214,48,49,0.12);
+}
+.bomb-emoji {
+  font-size: 64px;
+  margin-bottom: 12px;
+  transition: transform 0.3s;
+}
+.bomb-emoji.tick { animation: bombTick 0.5s ease-out; }
+@keyframes bombTick {
+  0%{transform:scale(1)} 30%{transform:scale(1.2) rotate(-5deg)} 60%{transform:scale(0.95) rotate(3deg)} 100%{transform:scale(1)}
+}
+.bomb-emoji.explode { animation: bombExplode 0.8s ease-out; }
+@keyframes bombExplode {
+  0%{transform:scale(1)} 20%{transform:scale(1.5)} 50%{transform:scale(2) rotate(20deg)} 100%{transform:scale(0) rotate(45deg);opacity:0}
+}
+.bomb-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.bomb-range-num {
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--primary);
+  min-width: 60px;
+  font-variant-numeric: tabular-nums;
+}
+.bomb-range-sep {
+  font-size: 28px;
+  color: var(--danger);
+  font-weight: 700;
+}
+.bomb-range-label {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+.bomb-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+}
+.bomb-input-row input {
+  flex: 1;
+  padding: 14px 16px;
+  border: 2px solid #e9ecf2;
+  border-radius: 14px;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: inherit;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.bomb-input-row input:focus { outline: none; border-color: var(--danger); }
+.bomb-input-row button {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #d63031, #e17055);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s;
+  white-space: nowrap;
+}
+.bomb-input-row button:active { transform: scale(0.96); }
+.bomb-player-indicator {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.bomb-player-dot {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fafbff;
+  border: 2px solid #e9ecf2;
+  transition: all 0.2s;
+}
+.bomb-player-dot.active {
+  background: linear-gradient(135deg, #d63031, #e17055);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(214,48,49,0.3);
+}
+.bomb-player-dot.eliminated {
+  background: #dfe6e9;
+  color: #b2bec3;
+  border-color: transparent;
+  text-decoration: line-through;
+}
+.bomb-log {
+  max-height: 150px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+.bomb-log::-webkit-scrollbar { width: 4px; }
+.bomb-log::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 2px; }
+.bomb-log-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+.bomb-log-item.safe { background: rgba(0,184,148,0.08); }
+.bomb-log-item.boom { background: rgba(214,48,49,0.12); font-weight: 700; color: var(--danger); }
+.bomb-log-item .bl-player { font-weight: 600; min-width: 40px; }
+.bomb-log-item .bl-num { color: var(--primary); font-weight: 700; }
+
+/* ==================== 9. 深色模式 ==================== */
+body.dark-mode {
+  --primary: #a29bfe;
+  --primary-dark: #6c5ce7;
+  --accent: #fd79a8;
+  --bg: #1a1a2e;
+  --card: #16213e;
+  --text: #e0e0e0;
+  --text-light: #a0a0b0;
+  --success: #00b894;
+  --warning: #fdcb6e;
+  --danger: #e17055;
+  --shadow: 0 8px 30px rgba(0,0,0,0.3);
+  --shadow-heavy: 0 12px 40px rgba(0,0,0,0.4);
+  --gradient-bg: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  background: linear-gradient(135deg, #0f0c29, #302b63);
+}
+body.dark-mode .word-stage {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+body.dark-mode .opt-btn {
+  border-color: #2a2a4a;
+  background: #1a1a3e;
+  color: #e0e0e0;
+}
+body.dark-mode .opt-btn.active {
+  background: var(--primary);
+  color: white;
+}
+body.dark-mode .category-chip {
+  border-color: #2a2a4a;
+  background: #1a1a3e;
+  color: #e0e0e0;
+}
+body.dark-mode .input-row input {
+  border-color: #2a2a4a;
+  background: #1a1a3e;
+  color: #e0e0e0;
+}
+body.dark-mode .toggle-row {
+  background: #1a1a3e;
+  color: #a0a0b0;
+}
+body.dark-mode .custom-textarea {
+  border-color: #2a2a4a;
+  background: #1a1a3e;
+  color: #e0e0e0;
+}
+body.dark-mode .team-score-bar {
+  background: #1a1a3e;
+}
+body.dark-mode .team-score-item.team-a { background: rgba(108,92,231,0.2); }
+body.dark-mode .team-score-item.team-b { background: rgba(253,203,110,0.2); }
+body.dark-mode .hall-header { color: white; }
+body.dark-mode .setup-page-inner .hall-header { color: white; }
+body.dark-mode .word-category-tag { background: #1a1a3e; color: #a0a0b0; }
+body.dark-mode .uc-word-display { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); }
+body.dark-mode .uc-player-btn { background: #1a1a3e; border-color: #2a2a4a; color: #e0e0e0; }
+body.dark-mode .uc-player-btn.voted { border-color: var(--accent); background: rgba(253,121,168,0.15); }
+body.dark-mode .timer-ring .ring-bg { stroke: #2a2a4a; }
+body.dark-mode .vs-result { background: #1a1a3e; }
+body.dark-mode .word-text { color: #e0e0e0; }
+body.dark-mode .turtle-soup-display {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+body.dark-mode .turtle-soup-display .soup-label { background: #1a1a3e; color: #a0a0b0; }
+body.dark-mode .turtle-soup-display .soup-title { color: #e0e0e0; }
+body.dark-mode .turtle-input-row input { border-color: #2a2a4a; background: #1a1a3e; color: #e0e0e0; }
+body.dark-mode .turtle-answer-btn { background: #1a1a3e; border-color: #2a2a4a; color: #e0e0e0; }
+body.dark-mode .turtle-answer-btn.ans-yes { background: rgba(0,184,148,0.2); color: #55efc4; border-color: transparent; }
+body.dark-mode .turtle-answer-btn.ans-no { background: rgba(225,112,85,0.2); color: #fab1a0; border-color: transparent; }
+body.dark-mode .turtle-answer-btn.ans-na { background: rgba(99,110,114,0.2); color: #a0a0b0; border-color: transparent; }
+body.dark-mode .qa-item.qa-yes { background: rgba(0,184,148,0.1); }
+body.dark-mode .qa-item.qa-no { background: rgba(225,112,85,0.1); }
+body.dark-mode .qa-item.qa-na { background: rgba(99,110,114,0.1); }
+body.dark-mode .qa-item .qa-question { color: #e0e0e0; }
+body.dark-mode .turtle-reveal .soup-full { background: rgba(0,184,148,0.1); }
+body.dark-mode .soup-preview-card { background: #1a1a3e; border-color: #2a2a4a; }
+body.dark-mode .soup-preview-card .spc-title { color: #e0e0e0; }
+body.dark-mode .turtle-pending-question { background: rgba(108,92,231,0.1); border-color: rgba(108,92,231,0.3); }
+body.dark-mode .tod-result-card { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+body.dark-mode .tod-result-card .tod-content { color: #e0e0e0; }
+body.dark-mode .tod-type-truth { background: rgba(108,92,231,0.2); color: #a29bfe; }
+body.dark-mode .tod-type-dare { background: rgba(232,67,147,0.2); color: #fd79a8; }
+body.dark-mode .tod-history-item.truth-item { background: rgba(108,92,231,0.1); }
+body.dark-mode .tod-history-item.dare-item { background: rgba(232,67,147,0.1); }
+body.dark-mode .bomb-display { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+body.dark-mode .bomb-range-num { color: #a29bfe; }
+body.dark-mode .bomb-input-row input { border-color: #2a2a4a; background: #1a1a3e; color: #e0e0e0; }
+body.dark-mode .bomb-player-dot { background: #1a1a3e; border-color: #2a2a4a; color: #e0e0e0; }
+body.dark-mode .bomb-player-dot.active { background: linear-gradient(135deg, #d63031, #e17055); color: white; border-color: transparent; }
+body.dark-mode .bomb-player-dot.eliminated { background: rgba(99,110,114,0.2); color: #636e72; }
+body.dark-mode .bomb-log-item.safe { background: rgba(0,184,148,0.08); }
+body.dark-mode .bomb-log-item.boom { background: rgba(214,48,49,0.12); }
+
+/* 深色模式切换按钮 */
+.dark-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 300;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.dark-toggle:hover { transform: scale(1.1); }
+body.dark-mode .dark-toggle {
+  background: rgba(0,0,0,0.3);
+}
+
+</style>
+</head>
+<body>
+<button class="dark-toggle" onclick="toggleDarkMode()" id="darkToggle">🌙</button>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- ==================== 大厅页 ==================== -->
+<div class="page-center" id="hallPage">
+  <div class="hall-header">
+    <h1>🎉 派对游戏厅</h1>
+    <p>比划猜词 · 猜词接力 · 谁是卧底 · 海龟汤 · 真心话大冒险 · 数字炸弹</p>
+  </div>
+  <div class="hall-card">
+    <div class="game-entry guess-entry" onclick="openGame('guess')">
+      <div class="icon">🎭</div>
+      <div class="info">
+        <h3>你比划我猜</h3>
+        <p>经典比划猜词，3195+词库，支持双队对战</p>
+      </div>
+      <div class="play-arrow">▶</div>
+    </div>
+    <div class="game-entry relay-entry" onclick="openGame('relay')">
+      <div class="icon">🏃</div>
+      <div class="info">
+        <h3>猜词接力</h3>
+        <p>猜到就接力比划下一个词，节奏更快更刺激</p>
+      </div>
+      <div class="play-arrow">▶</div>
+    </div>
+    <div class="game-entry uc-entry" onclick="openGame('undercover')">
+      <div class="icon">🕵️</div>
+      <div class="info">
+        <h3>谁是卧底</h3>
+        <p>描述词语找卧底，200+相似词对，考验推理能力</p>
+      </div>
+      <div class="play-arrow">▶</div>
+    </div>
+    <div class="game-entry turtle-entry" onclick="openGame('turtle')">
+      <div class="icon">🐢</div>
+      <div class="info">
+        <h3>海龟汤</h3>
+        <p>水平思考推理，汤面+汤底，提问只能回答是/不是/无关</p>
+      </div>
+      <div class="play-arrow">▶</div>
+    </div>
+    <div class="game-entry tod-entry" onclick="openGame('tod')">
+      <div class="icon">💋</div>
+      <div class="info">
+        <h3>真心话大冒险</h3>
+        <p>经典破冰游戏，三个刺激等级，支持自定义题目</p>
+      </div>
+      <div class="play-arrow">▶</div>
+    </div>
+    <div class="game-entry bomb-entry" onclick="openGame('bomb')">
+      <div class="icon">💣</div>
+      <div class="info">
+        <h3>数字炸弹</h3>
+        <p>猜数字避炸弹，范围越缩越窄，紧张刺激</p>
+      </div>
+      <div class="play-arrow">▶</div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ==================== 你比划我猜 设置 ==================== -->
+<div class="setup-page hidden" id="guessSetup">
+  <div class="setup-page-inner">
+    <div class="hall-header">
+      <h1>🎭 你比划我猜</h1>
+      <p>设置游戏参数</p>
+    </div>
+    <div class="section-title">游戏设置</div>
+    <div class="section-label">选择类别（可多选）</div>
+    <div class="category-grid" id="guessCatGrid"></div>
+    <div class="section-label">难度</div>
+    <div class="opt-row" id="guessDiffRow">
+      <div class="opt-btn active" data-diff="all">全部</div>
+      <div class="opt-btn" data-diff="easy">简单</div>
+      <div class="opt-btn" data-diff="medium">中等</div>
+      <div class="opt-btn" data-diff="hard">困难</div>
+    </div>
+    <div class="section-label">每题时间</div>
+    <div class="opt-row" id="guessTimeRow">
+      <div class="opt-btn" data-time="60">60秒</div>
+      <div class="opt-btn active" data-time="90">90秒</div>
+      <div class="opt-btn" data-time="120">120秒</div>
+      <div class="opt-btn" data-time="150">150秒</div>
+    </div>
+    <div class="section-label">每轮题数</div>
+    <div class="opt-row" id="guessRoundRow">
+      <div class="opt-btn" data-round="5">5题</div>
+      <div class="opt-btn" data-round="10">10题</div>
+      <div class="opt-btn active" data-round="15">15题</div>
+      <div class="opt-btn" data-round="20">20题</div>
+      <div class="opt-btn" data-round="30">30题</div>
+    </div>
+    <div class="section-label">对战模式</div>
+    <div class="opt-row" id="guessModeRow">
+      <div class="opt-btn active" data-mode="solo">单人模式</div>
+      <div class="opt-btn" data-mode="vs">双队对战</div>
+    </div>
+    <div class="section-label hidden" id="teamNamesLabel">队伍名称</div>
+    <div class="input-row hidden" id="teamNamesRow">
+      <input type="text" id="teamAName" placeholder="队伍A（如：猛虎队）" maxlength="8">
+      <input type="text" id="teamBName" placeholder="队伍B（如：雄鹰队）" maxlength="8">
+    </div>
+    <div class="toggle-row" id="guessCustomToggle">
+      <span>✏️ 启用自定义词库</span>
+      <div class="switch" id="guessCustomSwitch"></div>
+    </div>
+    <textarea class="custom-textarea hide" id="guessCustomWords" placeholder="输入自定义词语，用逗号或换行分隔"></textarea>
+    <button class="start-btn" onclick="guessStart()">🚀 开始游戏</button>
+    <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+  </div>
+</div>
+
+<!-- ==================== 你比划我猜 游戏 ==================== -->
+<div class="page-full hidden" id="guessGame">
+  <div class="page-full-inner">
+    <div class="team-score-bar hidden" id="guessVsBar">
+      <div class="team-score-item team-a current" id="guessTeamAItem">
+        <div class="team-name" id="guessTeamAName">队伍A</div>
+        <div class="team-score" id="guessTeamAScore">0</div>
+      </div>
+      <div class="team-score-item team-b" id="guessTeamBItem">
+        <div class="team-name" id="guessTeamBName">队伍B</div>
+        <div class="team-score" id="guessTeamBScore">0</div>
+      </div>
+    </div>
+    <div class="game-top">
+      <div class="timer-container">
+        <div class="timer-ring" id="guessRing">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle class="ring-bg" cx="30" cy="30" r="26"/>
+            <circle class="ring-progress" id="guessRingProgress" cx="30" cy="30" r="26"
+              stroke-dasharray="163.36" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-text" id="guessRingText">90</div>
+        </div>
+      </div>
+      <div class="score-display">
+        <div class="label">第 <span id="guessCurNum">1</span>/<span id="guessTotalNum">15</span> 题</div>
+        <div class="value" id="guessScore">0</div>
+      </div>
+    </div>
+    <div class="word-stage">
+      <div class="word-category-tag" id="guessWordTag">类别</div>
+      <div class="word-text" id="guessWordText">准备开始</div>
+      <div class="word-hint" id="guessWordHint">不要说话，只用动作！</div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn btn-skip" onclick="guessAnswer('skip')">⏭️ 跳过</button>
+      <button class="action-btn btn-correct" onclick="guessAnswer('correct')">✅ 猜对</button>
+      <button class="action-btn btn-end" onclick="guessEnd()">🛑 结束</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 猜词接力 设置 ==================== -->
+<div class="setup-page hidden" id="relaySetup">
+  <div class="setup-page-inner">
+    <div class="hall-header">
+      <h1>🏃 猜词接力</h1>
+      <p>猜到就接力，节奏更快</p>
+    </div>
+    <div class="section-title">游戏设置</div>
+    <div class="section-label">选择类别（可多选）</div>
+    <div class="category-grid" id="relayCatGrid"></div>
+    <div class="section-label">难度</div>
+    <div class="opt-row" id="relayDiffRow">
+      <div class="opt-btn active" data-diff="all">全部</div>
+      <div class="opt-btn" data-diff="easy">简单</div>
+      <div class="opt-btn" data-diff="medium">中等</div>
+      <div class="opt-btn" data-diff="hard">困难</div>
+    </div>
+    <div class="section-label">接力人数</div>
+    <div class="opt-row" id="relayPlayersRow">
+      <div class="opt-btn" data-p="2">2人</div>
+      <div class="opt-btn active" data-p="3">3人</div>
+      <div class="opt-btn" data-p="4">4人</div>
+      <div class="opt-btn" data-p="5">5人</div>
+    </div>
+    <div class="section-label">每题时间</div>
+    <div class="opt-row" id="relayTimeRow">
+      <div class="opt-btn" data-time="30">30秒</div>
+      <div class="opt-btn active" data-time="45">45秒</div>
+      <div class="opt-btn" data-time="60">60秒</div>
+      <div class="opt-btn" data-time="90">90秒</div>
+    </div>
+    <div class="section-label">接力轮数</div>
+    <div class="opt-row" id="relayRoundRow">
+      <div class="opt-btn" data-round="3">3轮</div>
+      <div class="opt-btn active" data-round="5">5轮</div>
+      <div class="opt-btn" data-round="8">8轮</div>
+      <div class="opt-btn" data-round="10">10轮</div>
+    </div>
+    <div class="section-label">对战模式</div>
+    <div class="opt-row" id="relayModeRow">
+      <div class="opt-btn active" data-mode="solo">单人接力</div>
+      <div class="opt-btn" data-mode="vs">双队对战</div>
+    </div>
+    <div class="section-label hidden" id="relayTeamLabel">队伍名称</div>
+    <div class="input-row hidden" id="relayTeamRow">
+      <input type="text" id="relayTeamA" placeholder="队伍A" maxlength="8">
+      <input type="text" id="relayTeamB" placeholder="队伍B" maxlength="8">
+    </div>
+    <div class="toggle-row" id="relayCustomToggle">
+      <span>✏️ 启用自定义词库</span>
+      <div class="switch" id="relayCustomSwitch"></div>
+    </div>
+    <textarea class="custom-textarea hide" id="relayCustomWords" placeholder="输入自定义词语，用逗号或换行分隔"></textarea>
+    <button class="start-btn" onclick="relayStart()">🚀 开始接力</button>
+    <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+  </div>
+</div>
+
+<!-- ==================== 猜词接力 游戏 ==================== -->
+<div class="page-full hidden" id="relayGame">
+  <div class="page-full-inner">
+    <div class="team-score-bar hidden" id="relayVsBar">
+      <div class="team-score-item team-a current" id="relayTeamAItem">
+        <div class="team-name" id="relayTeamALabel">队伍A</div>
+        <div class="team-score" id="relayTeamAScore">0</div>
+      </div>
+      <div class="team-score-item team-b" id="relayTeamBItem">
+        <div class="team-name" id="relayTeamBLabel">队伍B</div>
+        <div class="team-score" id="relayTeamBScore">0</div>
+      </div>
+    </div>
+    <div class="game-top">
+      <div class="timer-container">
+        <div class="timer-ring" id="relayRing">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle class="ring-bg" cx="30" cy="30" r="26"/>
+            <circle class="ring-progress" id="relayRingProgress" cx="30" cy="30" r="26"
+              stroke-dasharray="163.36" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-text" id="relayRingText">45</div>
+        </div>
+      </div>
+      <div class="score-display">
+        <div class="label">接力 #<span id="relayCurRound">1</span>/<span id="relayTotalRound">5</span> · 第 <span id="relayCurPlayer">1</span>/<span id="relayTotalPlayers">3</span> 人</div>
+        <div class="value" id="relayScore">0</div>
+      </div>
+    </div>
+    <div class="word-stage">
+      <div class="word-category-tag" id="relayWordTag">类别</div>
+      <div class="word-text" id="relayWordText">准备接力</div>
+      <div class="word-hint" id="relayWordHint">猜对后换下一个人比划！</div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn btn-skip" onclick="relayAnswer('skip')">⏭️ 跳过</button>
+      <button class="action-btn btn-correct" onclick="relayAnswer('correct')">✅ 猜对+接力</button>
+      <button class="action-btn btn-end" onclick="relayEnd()">🛑 结束</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 谁是卧底 设置 ==================== -->
+<div class="setup-page hidden" id="ucSetup">
+  <div class="setup-page-inner">
+    <div class="hall-header">
+      <h1>🕵️ 谁是卧底</h1>
+      <p>描述词语找卧底</p>
+    </div>
+    <div class="section-title">游戏设置</div>
+    <div class="section-label">参与人数</div>
+    <div class="opt-row" id="ucPlayersRow">
+      <div class="opt-btn" data-p="4">4人</div>
+      <div class="opt-btn active" data-p="5">5人</div>
+      <div class="opt-btn" data-p="6">6人</div>
+      <div class="opt-btn" data-p="7">7人</div>
+      <div class="opt-btn" data-p="8">8人</div>
+    </div>
+    <div class="section-label">卧底人数</div>
+    <div class="opt-row" id="ucUndercoverRow">
+      <div class="opt-btn active" data-u="1">1人</div>
+      <div class="opt-btn" data-u="2">2人</div>
+    </div>
+    <div class="section-label">白板（有一个人没有词）</div>
+    <div class="opt-row" id="ucBlankRow">
+      <div class="opt-btn active" data-b="no">无白板</div>
+      <div class="opt-btn" data-b="yes">有白板</div>
+    </div>
+    <div class="section-label">词对难度</div>
+    <div class="opt-row" id="ucDiffRow">
+      <div class="opt-btn active" data-diff="all">全部</div>
+      <div class="opt-btn" data-diff="easy">简单</div>
+      <div class="opt-btn" data-diff="medium">中等</div>
+      <div class="opt-btn" data-diff="hard">困难</div>
+    </div>
+    <button class="start-btn" onclick="ucStart()">🚀 开始游戏</button>
+    <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+  </div>
+</div>
+
+<!-- ==================== 谁是卧底 查词 ==================== -->
+<div class="page-full hidden" id="ucPeek">
+  <div class="page-full-inner">
+    <div class="uc-round-info" id="ucPeekInfo">请 <strong id="ucPeekPlayer">1号</strong> 查看你的词语</div>
+    <div class="uc-word-display">
+      <div class="uc-label">你的词语是：</div>
+      <div class="uc-word" id="ucPeekWord">???</div>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text-light)">确认后点击下方按钮，将手机交给下一位玩家</div>
+    <button class="start-btn" style="margin-top:16px" onclick="ucNextPeek()">✅ 我记住了，下一位</button>
+  </div>
+</div>
+
+<!-- ==================== 谁是卧底 讨论 ==================== -->
+<div class="page-full hidden" id="ucDiscuss">
+  <div class="page-full-inner">
+    <div class="uc-round-info">第 <span id="ucRoundNum">1</span> 轮讨论 · 每人用一句话描述自己的词</div>
+    <div class="uc-player-grid" id="ucPlayerGrid"></div>
+    <div style="text-align:center;font-size:13px;color:var(--text-light);margin-top:12px">所有人描述完毕后，进入投票环节</div>
+    <button class="start-btn" style="margin-top:16px" onclick="ucGoVote()">🗳️ 进入投票</button>
+  </div>
+</div>
+
+<!-- ==================== 谁是卧底 投票 ==================== -->
+<div class="page-full hidden" id="ucVote">
+  <div class="page-full-inner">
+    <div class="uc-round-info">投票环节 · 点击你认为的卧底</div>
+    <div class="uc-player-grid" id="ucVoteGrid"></div>
+    <button class="start-btn" style="margin-top:16px" onclick="ucConfirmVote()">✅ 确认投票结果</button>
+  </div>
+</div>
+
+<!-- ==================== 谁是卧底 揭示 ==================== -->
+<div class="page-full hidden" id="ucReveal">
+  <div class="page-full-inner result">
+    <div style="text-align:center;font-size:48px;margin-bottom:12px" id="ucRevealEmoji">🎉</div>
+    <h2 style="text-align:center" id="ucRevealTitle">卧底身份揭晓！</h2>
+    <div style="text-align:center;font-size:13px;color:var(--text-light);margin-bottom:16px" id="ucRevealSub"></div>
+    <div class="uc-reveal-list" id="ucRevealList"></div>
+    <div class="result-actions" style="margin-top:24px">
+      <button class="action-btn btn-skip" onclick="backToHall()" style="font-size:16px;padding:18px">← 返回大厅</button>
+      <button class="action-btn btn-correct" onclick="ucStart()" style="font-size:16px;padding:18px">🔄 再来一局</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 海龟汤 设置 ==================== -->
+<div class="setup-page hidden" id="turtleSetup">
+  <div class="setup-page-inner">
+    <div class="hall-header">
+      <h1>🐢 海龟汤</h1>
+      <p>水平思考推理谜题</p>
+    </div>
+    <div class="section-title">游戏设置</div>
+    <div class="section-label">难度</div>
+    <div class="opt-row" id="turtleDiffRow">
+      <div class="opt-btn active" data-diff="all">全部</div>
+      <div class="opt-btn" data-diff="easy">简单</div>
+      <div class="opt-btn" data-diff="medium">中等</div>
+      <div class="opt-btn" data-diff="hard">困难</div>
+    </div>
+    <div class="section-label">题目类别</div>
+    <div class="opt-row" id="turtleCatRow">
+      <div class="opt-btn active" data-cat="all">全部</div>
+      <div class="opt-btn" data-cat="classic">经典</div>
+      <div class="opt-btn" data-cat="horror">悬疑</div>
+      <div class="opt-btn" data-cat="daily">日常</div>
+      <div class="opt-btn" data-cat="brain">脑洞</div>
+    </div>
+    <div class="section-label">出题方式</div>
+    <div class="opt-row" id="turtleModeRow">
+      <div class="opt-btn active" data-tmode="random">随机出题</div>
+      <div class="opt-btn" data-tmode="choose">手动选题</div>
+    </div>
+    <div id="turtleChooseArea" class="hidden" style="margin-top:12px;max-height:260px;overflow-y:auto"></div>
+    <button class="start-btn" onclick="turtleStart()">🐢 开始喝汤</button>
+    <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+  </div>
+</div>
+
+<!-- ==================== 海龟汤 游戏（汤主视角） ==================== -->
+<div class="page-full hidden" id="turtleGameHost">
+  <div class="page-full-inner">
+    <div class="game-top">
+      <div style="font-size:14px;color:var(--text-light)">🧑‍🍳 汤主视角</div>
+      <div style="font-size:14px;color:var(--success);font-weight:700">提问 #<span id="tHostQNum">0</span></div>
+    </div>
+    <div class="turtle-soup-display">
+      <div class="soup-label">🐢 汤面</div>
+      <div class="soup-title" id="tHostSoupTitle">汤面内容</div>
+      <div style="margin-top:12px">
+        <div class="soup-label" style="background:#ffeaa7;color:#6c5b14">🔓 汤底（仅汤主可见）</div>
+        <div class="soup-title" id="tHostSoupAnswer" style="font-size:16px;color:var(--success);margin-top:8px">汤底内容</div>
+      </div>
+    </div>
+    <div id="tHostPendingArea" class="hidden">
+      <div class="turtle-pending-question">
+        <div class="pq-label">👤 玩家提问：</div>
+        <div class="pq-text" id="tHostQuestion">问题内容</div>
+      </div>
+      <div class="section-label">请回答</div>
+      <div class="turtle-answer-row">
+        <button class="turtle-answer-btn ans-yes" onclick="turtleHostAnswer('yes')">👍 是</button>
+        <button class="turtle-answer-btn ans-no" onclick="turtleHostAnswer('no')">👎 不是</button>
+        <button class="turtle-answer-btn ans-na" onclick="turtleHostAnswer('na')">🤷 无关</button>
+      </div>
+    </div>
+    <div class="turtle-qa-list" id="tHostQAList" style="max-height:180px"></div>
+    <div class="turtle-bottom-actions">
+      <button class="action-btn btn-skip" onclick="turtleRevealFromHost()" style="font-size:14px;padding:14px">📖 公布汤底</button>
+      <button class="action-btn btn-end" onclick="backToHall()" style="font-size:14px;padding:14px">🚪 退出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 海龟汤 游戏（玩家视角） ==================== -->
+<div class="page-full hidden" id="turtleGamePlayer">
+  <div class="page-full-inner">
+    <div class="game-top">
+      <div style="font-size:14px;color:var(--text-light)">👤 玩家视角</div>
+      <div style="font-size:14px;color:var(--success);font-weight:700">提问 #<span id="tPlayerQNum">0</span></div>
+    </div>
+    <div class="turtle-soup-display">
+      <div class="soup-label">🐢 汤面</div>
+      <div class="soup-title" id="tPlayerSoupTitle">汤面内容</div>
+    </div>
+    <div class="turtle-qa-area">
+      <div class="turtle-qa-list" id="tPlayerQAList"></div>
+      <div class="section-label">提出一个问题是/否问题</div>
+      <div class="turtle-input-row">
+        <input type="text" id="tPlayerInput" placeholder="输入你的问题..." onkeydown="if(event.key==='Enter')turtlePlayerAsk()">
+        <button onclick="turtlePlayerAsk()">提问</button>
+      </div>
+    </div>
+    <div class="turtle-bottom-actions">
+      <button class="action-btn btn-correct" onclick="turtlePlayerGuess()" style="font-size:14px;padding:14px">💡 我猜到了！</button>
+      <button class="action-btn btn-end" onclick="backToHall()" style="font-size:14px;padding:14px">🚪 退出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 海龟汤 揭示 ==================== -->
+<div class="page-full hidden" id="turtleReveal">
+  <div class="page-full-inner result turtle-reveal">
+    <div style="text-align:center;font-size:48px;margin-bottom:12px" id="tRevealEmoji">🐢</div>
+    <h2 style="text-align:center" id="tRevealTitle">汤底揭晓！</h2>
+    <div style="text-align:center;font-size:13px;color:var(--text-light);margin-bottom:8px" id="tRevealSub"></div>
+    <div class="soup-full" id="tRevealAnswer">汤底内容</div>
+    <div class="turtle-stats" id="tRevealStats">
+      <div class="t-stat t-yes"><div class="t-num" id="tStatYes">0</div><div class="t-label">是</div></div>
+      <div class="t-stat t-no"><div class="t-num" id="tStatNo">0</div><div class="t-label">不是</div></div>
+      <div class="t-stat t-na"><div class="t-num" id="tStatNA">0</div><div class="t-label">无关</div></div>
+    </div>
+    <div class="result-actions" style="margin-top:16px">
+      <button class="action-btn btn-skip" onclick="backToHall()" style="font-size:16px;padding:18px">← 返回大厅</button>
+      <button class="action-btn btn-correct" onclick="openGame('turtle')" style="font-size:16px;padding:18px">🔄 再来一题</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 真心话大冒险 设置 ==================== -->
+<div class="setup-page hidden" id="todSetup">
+  <div class="setup-page-inner">
+    <div class="hall-header">
+      <h1>💋 真心话大冒险</h1>
+      <p>经典破冰游戏，真心话还是大冒险？</p>
+    </div>
+    <div class="section-title">游戏设置</div>
+    <div class="section-label">刺激等级</div>
+    <div class="opt-row" id="todLevelRow">
+      <div class="opt-btn active" data-level="mild">温和</div>
+      <div class="opt-btn" data-level="spicy">刺激</div>
+      <div class="opt-btn" data-level="extreme">炸裂</div>
+    </div>
+    <div class="section-label">参与人数</div>
+    <div class="opt-row" id="todPlayersRow">
+      <div class="opt-btn" data-p="2">2人</div>
+      <div class="opt-btn active" data-p="4">4人</div>
+      <div class="opt-btn" data-p="6">6人</div>
+      <div class="opt-btn" data-p="8">8人</div>
+      <div class="opt-btn" data-p="10">10人</div>
+    </div>
+    <div class="section-label">玩家名称（可选，用逗号分隔）</div>
+    <div class="input-row">
+      <input type="text" id="todPlayerNames" placeholder="如：小明,小红,小华,小丽">
+    </div>
+    <div class="toggle-row" id="todCustomToggle">
+      <span>✏️ 启用自定义题目</span>
+      <div class="switch" id="todCustomSwitch"></div>
+    </div>
+    <textarea class="custom-textarea hide" id="todCustomTruth" placeholder="自定义真心话（每行一条）" style="margin-top:10px"></textarea>
+    <textarea class="custom-textarea hide" id="todCustomDare" placeholder="自定义大冒险（每行一条）"></textarea>
+    <button class="start-btn" onclick="todStart()">💋 开始游戏</button>
+    <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+  </div>
+</div>
+
+<!-- ==================== 真心话大冒险 游戏 ==================== -->
+<div class="page-full hidden" id="todGame">
+  <div class="page-full-inner" style="text-align:center">
+    <div style="font-size:14px;color:var(--text-light);margin-bottom:8px">
+      第 <span id="todRoundNum">1</span> 轮 · <span id="todLevelTag">温和</span>
+    </div>
+    <div class="tod-spinner-wrap">
+      <div class="tod-pointer"></div>
+      <div class="tod-spinner" id="todSpinner"></div>
+      <button class="tod-center-btn" id="todSpinBtn" onclick="todSpin()">转!</button>
+    </div>
+    <div class="tod-result-card hidden" id="todResultCard">
+      <div class="tod-target" id="todTarget"></div>
+      <div class="tod-type-badge" id="todTypeBadge">真心话</div>
+      <div class="tod-content" id="todContent">题目内容</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="action-btn btn-skip" style="flex:1;font-size:14px;padding:14px" onclick="todChoose('truth')">💬 真心话</button>
+      <button class="action-btn btn-correct" style="flex:1;font-size:14px;padding:14px" onclick="todChoose('dare')">🔥 大冒险</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="action-btn btn-primary" style="font-size:14px;padding:14px;width:100%" onclick="todNext()">➡️ 下一轮</button>
+    </div>
+    <div style="margin-top:12px">
+      <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 数字炸弹 设置 ==================== -->
+<div class="setup-page hidden" id="bombSetup">
+  <div class="setup-page-inner">
+    <div class="hall-header">
+      <h1>💣 数字炸弹</h1>
+      <p>猜数字避炸弹，小心被炸！</p>
+    </div>
+    <div class="section-title">游戏设置</div>
+    <div class="section-label">数字范围</div>
+    <div class="opt-row" id="bombRangeRow">
+      <div class="opt-btn active" data-range="50">1-50</div>
+      <div class="opt-btn" data-range="100">1-100</div>
+      <div class="opt-btn" data-range="200">1-200</div>
+    </div>
+    <div class="section-label">参与人数</div>
+    <div class="opt-row" id="bombPlayersRow">
+      <div class="opt-btn" data-p="2">2人</div>
+      <div class="opt-btn active" data-p="3">3人</div>
+      <div class="opt-btn" data-p="4">4人</div>
+      <div class="opt-btn" data-p="5">5人</div>
+      <div class="opt-btn" data-p="6">6人</div>
+    </div>
+    <div class="section-label">玩家名称（可选，用逗号分隔）</div>
+    <div class="input-row">
+      <input type="text" id="bombPlayerNames" placeholder="如：小明,小红,小华">
+    </div>
+    <button class="start-btn" onclick="bombStart()">💣 开始游戏</button>
+    <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+  </div>
+</div>
+
+<!-- ==================== 数字炸弹 游戏 ==================== -->
+<div class="page-full hidden" id="bombGame">
+  <div class="page-full-inner">
+    <div style="text-align:center;font-size:14px;color:var(--text-light);margin-bottom:8px">
+      炸弹数字在 <span id="bombRangeText" style="color:var(--danger);font-weight:700">1-100</span> 之间
+    </div>
+    <div class="bomb-player-indicator" id="bombPlayerIndicator"></div>
+    <div class="bomb-display">
+      <div class="bomb-emoji" id="bombEmoji">💣</div>
+      <div style="font-size:14px;color:var(--text-light);margin-bottom:8px">当前范围</div>
+      <div class="bomb-range">
+        <div>
+          <div class="bomb-range-num" id="bombLow">1</div>
+          <div class="bomb-range-label">最小</div>
+        </div>
+        <div class="bomb-range-sep">~</div>
+        <div>
+          <div class="bomb-range-num" id="bombHigh">100</div>
+          <div class="bomb-range-label">最大</div>
+        </div>
+      </div>
+    </div>
+    <div class="bomb-input-row">
+      <input type="number" id="bombInput" placeholder="输入数字" onkeydown="if(event.key==='Enter')bombGuess()">
+      <button onclick="bombGuess()">猜!</button>
+    </div>
+    <div class="bomb-log" id="bombLog"></div>
+    <div style="margin-top:16px">
+      <button class="back-btn" onclick="backToHall()">← 返回大厅</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 数字炸弹 爆炸 ==================== -->
+<div class="page-full hidden" id="bombExplode">
+  <div class="page-full-inner result">
+    <div style="font-size:64px;margin-bottom:12px">💥</div>
+    <h2 style="text-align:center" id="bombExplodeTitle">炸弹爆炸了！</h2>
+    <div style="text-align:center;font-size:15px;color:var(--text-light);margin-bottom:16px" id="bombExplodeSub"></div>
+    <div style="text-align:center;font-size:14px;margin-bottom:8px">炸弹数字是</div>
+    <div style="text-align:center;font-size:56px;font-weight:900;color:var(--danger);line-height:1" id="bombExplodeNum">0</div>
+    <div class="result-actions" style="margin-top:24px">
+      <button class="action-btn btn-skip" onclick="backToHall()" style="font-size:16px;padding:18px">← 返回大厅</button>
+      <button class="action-btn btn-correct" onclick="openGame('bomb')" style="font-size:16px;padding:18px">🔄 再来一局</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 结算页 ==================== -->
+<div class="page-full hidden" id="resultPage">
+  <div class="page-full-inner result">
+    <div class="emoji-big" id="resEmoji">🎉</div>
+    <h2 id="resTitle">本轮结束！</h2>
+    <div class="vs-result hidden" id="resVs">
+      <div class="vs-item" id="resVsA">
+        <div class="vs-name" id="resVsAName">队伍A</div>
+        <div class="vs-score" id="resVsAScore">0</div>
+      </div>
+      <div class="vs-item" id="resVsB">
+        <div class="vs-name" id="resVsBName">队伍B</div>
+        <div class="vs-score" id="resVsBScore">0</div>
+      </div>
+    </div>
+    <div class="final-score" id="resScore">0</div>
+    <div class="sub-text" id="resSub">答对题目数</div>
+    <div class="result-stats">
+      <div class="stat-item correct"><div class="num" id="resCorrect">0</div><div class="label">猜对</div></div>
+      <div class="stat-item skip"><div class="num" id="resSkip">0</div><div class="label">跳过</div></div>
+      <div class="stat-item"><div class="num" id="resRate">0%</div><div class="label">正确率</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="action-btn btn-skip" onclick="backToHall()" style="font-size:16px;padding:18px">← 返回大厅</button>
+      <button class="action-btn btn-correct" onclick="playAgain()" style="font-size:16px;padding:18px">🔄 再来一轮</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 历史记录页 ==================== -->
+
+
+<!-- 倒计时遮罩 -->
+<div class="cd-overlay" id="cdOverlay">
+  <div class="cd-number" id="cdNumber">3</div>
+</div>
+
+<script>
+// ==================== 词库 ====================
+const WORD_BANK = {
+  animals: {
+    name: '动物',
+    emoji: '🐾',
+    words: {
+      easy: [
+        '猫', '狗', '猪', '牛', '羊', '马', '鸡', '鸭',
+        '鱼', '鸟', '兔', '蛇', '鼠', '猴', '虎', '狼',
+        '熊', '鹿', '蛙', '鹅', '虾', '蟹', '龟', '鸽',
+        '鹰', '鹤', '象', '驴', '狐', '狮', '虫', '蝇',
+        '蚊', '蜂', '蝶', '蝉', '蚕', '鸠', '鹂', '鸬',
+        '麟', '骡', '鳄', '豹', '鲨', '鲸', '狸', '貂',
+        '獭', '羚', '蚁', '蚯', '蜗', '蜥', '蜴', '蟾',
+        '蜍', '蝙', '蝠', '燕'
+      ],
+      medium: [
+        '长颈鹿', '袋鼠', '企鹅', '骆驼', '斑马', '犀牛', '河马', '树懒',
+        '水獭', '海豚', '海狮', '海豹', '海象', '章鱼', '水母', '海星',
+        '珊瑚', '海胆', '海马', '海龟', '熊猫', '考拉', '浣熊', '猩猩',
+        '狒狒', '猴子', '狨猴', '狐猴', '穿山甲', '刺猬', '啄木鸟', '猫头鹰',
+        '鹦鹉', '孔雀', '火烈鸟', '天鹅', '仙鹤', '白鹭', '翠鸟', '蜂鸟',
+        '牦牛', '羚羊', '藏羚', '瞪羚', '角马', '水牛', '野牛', '麋鹿',
+        '驯鹿', '驼鹿', '变色龙', '壁虎', '蜥蜴', '巨蜥', '蟒蛇', '眼镜蛇',
+        '响尾蛇', '蝮蛇', '鳄鱼', '短吻鳄'
+      ],
+      hard: [
+        '鸭嘴兽', '食蚁兽', '树袋熊', '蜜獾', '犰狳', '豪猪', '土拨鼠', '旱獭',
+        '旅鼠', '仓鼠', '抹香鲸', '座头鲸', '虎鲸', '白鲸', '一角鲸', '儒艮',
+        '海牛', '蝠鲼', '魔鬼鱼', '电鳗', '僧帽水母', '箱水母', '灯塔水母', '管水母',
+        '蓝环章鱼', '拟态章鱼', '乌贼', '鱿鱼', '鹦鹉螺', '砗磲', '极乐鸟', '天堂鸟',
+        '琴鸟', '几维鸟', '鸸鹋', '鸵鸟', '食火鸡', '信天翁', '军舰鸟', '塘鹅',
+      ],
+    }
+  },
+  actions: {
+    name: '动作',
+    emoji: '🏃',
+    words: {
+      easy: [
+        '跑步', '走路', '吃饭', '喝水', '睡觉', '坐下', '站起', '开门',
+        '关门', '看书', '写字', '画画', '唱歌', '跳舞', '游泳', '打球',
+        '骑车', '开车', '拍照', '打电话', '笑', '哭', '生气', '点头',
+        '摇头', '拍手', '握手', '拥抱', '挥手', '鞠躬', '刷牙', '洗脸',
+        '洗澡', '梳头', '穿衣', '脱衣', '穿鞋', '脱鞋', '扫地', '拖地',
+        '擦桌', '洗碗', '做饭', '切菜', '炒菜', '倒水', '饮水', '吹风',
+        '晒太阳', '撑伞', '爬楼梯', '坐电梯', '排队', '等车', '上车', '下车',
+        '过马路', '捡东西', '扔垃圾', '关灯', '开窗', '关窗', '锁门', '推门',
+        '拉门', '敲门', '按铃', '刷卡', '扫码', '输密码', '收伞', '戴帽',
+        '戴手套', '戴口罩', '戴眼镜', '系鞋带', '拉拉链', '扣扣子', '打领带', '戴围巾',
+        '搬东西', '扛东西', '提东西', '抬东西', '拉东西', '推东西', '背东西', '抱东西',
+        '举东西', '顶东西'
+      ],
+      medium: [
+        '跳绳', '踢毽子', '放风筝', '荡秋千', '滑滑梯', '打太极', '做瑜伽', '仰卧起坐',
+        '俯卧撑', '引体向上', '打篮球', '踢足球', '打乒乓', '打网球', '打棒球', '打排球',
+        '打羽毛', '滑冰', '滑雪', '冲浪', '弹吉他', '拉提琴', '吹笛子', '敲鼓',
+        '弹钢琴', '写毛笔', '剪指甲', '挖鼻孔', '掏耳朵', '揉眼睛', '打喷嚏', '打哈欠',
+        '打嗝', '伸懒腰', '转圈', '翻跟头', '倒立', '劈叉', '扎马步', '金鸡独立',
+        '织毛衣', '缝衣服', '叠被子', '晾衣服', '收衣服', '熨衣服', '擦窗户', '刷马桶',
+        '通下水', '换灯泡', '遛狗', '喂猫', '浇花', '除草', '种树', '钓鱼',
+        '捉虫', '抓蝴蝶', '采蘑菇', '摘果子', '踢腿', '下腰', '压腿', '拉筋',
+        '扩胸', '转腰', '扭脖子', '转手腕', '转脚踝', '活动关节', '撕纸', '折纸',
+        '剪纸', '贴纸', '涂色', '描红', '临摹', '拓印', '盖章', '按手印',
+        '倒茶', '斟酒', '敬酒', '干杯', '碰杯', '品茶', '闻香', '尝味',
+        '咀嚼', '吞咽'
+      ],
+      hard: [
+        '潜水', '跳伞', '蹦极', '攀岩', '漂流', '皮划艇', '赛龙舟', '舞龙',
+        '舞狮', '踩高跷', '变魔术', '耍杂技', '走钢丝', '吞剑', '喷火', '柔术',
+        '空翻', '后空翻', '侧空翻', '托马斯全旋', '打麻将', '下围棋', '下象棋', '打桥牌',
+        '玩魔方', '折纸鹤', '剪窗花', '捏面人', '吹糖人', '画糖画', '磨刀', '打铁',
+        '编竹篮', '纳鞋底', '弹棉花', '箍桶', '补锅', '锔瓷', '裱画', '装裱',
+        '骑马', '射箭', '击剑', '摔跤', '拳击', '跆拳道', '空手道', '柔道',
+        '相扑', '太极推手', '指挥', '伴奏', '独奏', '合奏', '领唱', '合唱',
+        '伴舞', '独舞', '双人舞', '芭蕾', '打水漂', '堆雪人', '打雪仗', '滑冰车',
+        '抽陀螺', '滚铁环', '跳房子', '丢沙包', '跳皮筋', '翻花绳', '吹泡泡', '放鞭炮',
+        '点烟花', '划火柴', '打火石', '钻木取火', '磨墨', '研墨', '蘸墨', '运笔',
+        '打绳结', '编辫子', '盘头发', '扎马尾', '梳发髻', '戴发簪', '插花', '插秧',
+        '割稻', '打谷', '剥蒜', '剥花生', '剥鸡蛋', '剥虾', '剥橘子', '削苹果',
+        '削铅笔', '磨剪子', '劈柴', '生火'
+      ],
+    }
+  },
+  idioms: {
+    name: '成语',
+    emoji: '📚',
+    words: {
+      easy: [
+        '一心一意', '三心二意', '四面八方', '五颜六色', '六神无主', '七上八下', '八仙过海', '九牛一毛',
+        '十全十美', '百发百中', '千军万马', '万无一失', '画蛇添足', '守株待兔', '掩耳盗铃', '亡羊补牢',
+        '拔苗助长', '刻舟求剑', '狐假虎威', '叶公好龙', '对牛弹琴', '画龙点睛', '胸有成竹', '井底之蛙',
+        '鹤立鸡群', '一马当先', '龙飞凤舞', '虎头蛇尾', '鸡飞狗跳', '狼吞虎咽', '鸟语花香', '马到成功',
+        '如鱼得水', '龙马精神', '生龙活虎', '胆小如鼠', '呆若木鸡', '虎背熊腰', '笨鸟先飞', '一鸣惊人',
+        '三顾茅庐', '围魏救赵', '卧薪尝胆', '破釜沉舟', '完璧归赵', '负荆请罪', '指鹿为马', '望梅止渴',
+        '草木皆兵', '图穷匕见', '闻鸡起舞', '悬梁刺股', '凿壁偷光', '囊萤映雪', '手不释卷', '专心致志',
+        '废寝忘食', '孜孜不倦', '学而不厌', '诲人不倦', '举一反三', '融会贯通', '触类旁通', '温故知新',
+        '循序渐进', '因材施教', '开卷有益', '博览群书', '出口成章', '下笔成文', '异想天开', '异口同声',
+        '鸦雀无声', '人山人海', '水泄不通', '车水马龙', '门庭若市', '川流不息', '络绎不绝', '熙熙攘攘',
+        '风和日丽', '春暖花开', '秋高气爽', '万里无云', '阳光明媚', '风雨同舟', '雪中送炭', '锦上添花',
+        '火上浇油', '落井下石', '一箭双雕', '一举两得', '两全其美', '事半功倍', '事倍功半', '得不偿失',
+        '因小失大', '贪小失大', '鸡毛蒜皮', '小题大做', '大材小用', '本末倒置', '轻重倒置', '舍本逐末',
+        '以貌取人', '以偏概全', '管中窥豹', '盲人摸象', '坐井观天', '一叶障目', '自相矛盾', '出尔反尔',
+        '言而无信', '言行一致', '表里如一', '心口如一', '口是心非', '阳奉阴违', '两面三刀', '反复无常',
+        '见义勇为', '助人为乐', '舍己为人', '大公无私', '先人后己', '克己奉公', '鞠躬尽瘁', '死而后已',
+        '任劳任怨', '呕心沥血'
+      ],
+      medium: [
+        '愚公移山', '精卫填海', '夸父追日', '女娲补天', '后羿射日', '嫦娥奔月', '牛郎织女', '天衣无缝',
+        '鹏程万里', '扶摇直上', '东山再起', '卷土重来', '重整旗鼓', '另起炉灶', '改弦更张', '革故鼎新',
+        '推陈出新', '标新立异', '独树一帜', '别出心裁', '邯郸学步', '东施效颦', '鹦鹉学舌', '人云亦云',
+        '随波逐流', '亦步亦趋', '照本宣科', '生搬硬套', '墨守成规', '固步自封', '班门弄斧', '不自量力',
+        '螳臂当车', '蚍蜉撼树', '以卵击石', '飞蛾扑火', '自取灭亡', '玩火自焚', '作茧自缚', '自食其果',
+        '杯弓蛇影', '疑神疑鬼', '风声鹤唳', '惊弓之鸟', '谈虎色变', '心有余悸', '惶恐不安', '忐忑不安',
+        '坐立不安', '寝食难安', '安居乐业', '丰衣足食', '国泰民安', '天下太平', '歌舞升平', '政通人和',
+        '百废俱兴', '欣欣向荣', '蒸蒸日上', '日新月异', '鹤发童颜', '老当益壮', '宝刀未老', '老骥伏枥',
+        '志在千里', '老马识途', '姜太公钓鱼', '廉颇老矣', '黄忠不老', '佘太君挂帅', '初出茅庐', '牛刀小试',
+        '崭露头角', '锋芒毕露', '脱颖而出', '超群绝伦', '独占鳌头', '名列前茅', '首屈一指', '登峰造极',
+        '防微杜渐', '未雨绸缪', '防患未然', '曲突徙薪', '居安思危', '有备无患', '深谋远虑', '高瞻远瞩',
+        '远见卓识', '运筹帷幄', '忍辱负重', '委曲求全', '逆来顺受', '含垢忍辱', '唾面自干', '胯下之辱',
+        '忍气吞声', '能屈能伸', '大智若愚', '韬光养晦', '口诛笔伐', '夸夸其谈', '高谈阔论', '口若悬河',
+        '滔滔不绝', '侃侃而谈', '娓娓道来', '津津乐道', '绘声绘色', '有声有色', '走马观花', '浮光掠影',
+        '蜻蜓点水', '浅尝辄止', '不求甚解', '囫囵吞枣', '生吞活剥', '一知半解', '断章取义', '望文生义',
+        '风雨无阻', '风雨兼程', '风餐露宿', '披星戴月', '日夜兼程', '马不停蹄', '快马加鞭', '日夜不息',
+        '夜以继日', '焚膏继晷', '同甘共苦', '患难与共', '休戚相关', '休戚与共', '生死与共', '唇亡齿寒',
+        '辅车相依', '守望相助', '同舟共济', '和衷共济'
+      ],
+      hard: [
+        '得陇望蜀', '乐不思蜀', '四面楚歌', '十面埋伏', '釜底抽薪', '背水一战', '置之死地', '先发制人',
+        '后发制人', '以逸待劳', '声东击西', '暗度陈仓', '调虎离山', '金蝉脱壳', '瞒天过海', '借刀杀人',
+        '趁火打劫', '浑水摸鱼', '偷梁换柱', '李代桃僵', '杯水车薪', '沧海一粟', '太仓一粟', '微不足道',
+        '微乎其微', '寥寥无几', '屈指可数', '凤毛麟角', '寥若晨星', '绝无仅有', '一诺千金', '一言九鼎',
+        '掷地有声', '金口玉言', '驷马难追', '言出必行', '言而有信', '一言既出', '覆水难收', '木已成舟',
+        '百步穿杨', '弹无虚发', '百无一失', '箭无虚发', '万全之策', '稳操胜券', '十拿九稳', '成竹在胸',
+        '志在必得', '势在必得', '入木三分', '力透纸背', '鞭辟入里', '一针见血', '切中要害', '直截了当',
+        '开门见山', '单刀直入', '一语道破', '正中下怀', '兔死狗烹', '狗仗人势', '为虎作伥', '助纣为虐',
+        '狼狈为奸', '沆瀣一气', '同流合污', '臭味相投', '一丘之貉', '蛇鼠一窝', '骑虎难下', '进退两难',
+        '左右为难', '进退维谷', '举棋不定', '犹豫不决', '瞻前顾后', '畏首畏尾', '首鼠两端', '优柔寡断',
+        '杯盘狼藉', '残羹冷炙', '粗茶淡饭', '山珍海味', '珍馐美味', '饕餮盛宴', '满汉全席', '琼浆玉液',
+        '玉盘珍馐', '龙肝凤髓', '罄竹难书', '擢发难数', '恶贯满盈', '罪大恶极', '十恶不赦', '死有余辜',
+        '天怒人怨', '人神共愤', '千夫所指', '遗臭万年', '名落孙山', '榜上无名', '铩羽而归', '折戟沉沙',
+        '功败垂成', '功亏一篑', '前功尽弃', '半途而废', '有始无终', '不了了之', '筚路蓝缕', '栉风沐雨',
+        '披荆斩棘', '艰苦卓绝', '含辛茹苦', '千辛万苦', '艰难困苦', '玉汝于成', '百折不挠', '不屈不挠',
+        '朝秦暮楚', '见异思迁', '喜新厌旧', '朝三暮四', '心猿意马', '魂不守舍', '神不守舍', '身在曹营',
+        '心在汉', '貌合神离', '坐怀不乱', '正人君子', '光明磊落', '襟怀坦白', '堂堂正正', '大义凛然',
+        '浩然正气', '刚正不阿', '铁面无私', '两袖清风', '叹为观止', '拍案叫绝', '赞不绝口', '有口皆碑',
+        '口碑载道', '脍炙人口', '家喻户晓', '妇孺皆知', '尽人皆知', '闻名遐迩'
+      ],
+    }
+  },
+  life: {
+    name: '生活用品',
+    emoji: '☕',
+    words: {
+      easy: [
+        '桌子', '椅子', '床', '沙发', '柜子', '电视', '冰箱', '空调',
+        '洗衣机', '微波炉', '电饭煲', '热水壶', '锅', '碗', '筷子', '勺子',
+        '盘子', '杯子', '水壶', '菜刀', '砧板', '牙刷', '牙膏', '毛巾',
+        '肥皂', '梳子', '镜子', '扫帚', '拖把', '垃圾桶', '枕头', '被子',
+        '床单', '窗帘', '地毯', '台灯', '闹钟', '风扇', '衣架', '雨伞',
+        '书包', '钱包', '钥匙', '手机', '眼镜', '手表', '戒指', '项链',
+        '耳环', '手镯', '剪刀', '尺子', '胶带', '电池', '灯泡', '蜡烛',
+        '打火机', '火柴', '针', '线'
+      ],
+      medium: [
+        '电风扇', '取暖器', '加湿器', '除湿机', '吸尘器', '豆浆机', '榨汁机', '面包机',
+        '咖啡机', '电烤箱', '高压锅', '砂锅', '蒸锅', '平底锅', '不粘锅', '鸳鸯锅',
+        '石锅', '火锅', '电磁炉', '燃气灶', '洗发水', '沐浴露', '护发素', '洗面奶',
+        '护肤品', '防晒霜', '口红', '粉底', '眉笔', '眼影', '指甲刀', '耳勺',
+        '镊子', '剃须刀', '吹风机', '卷发棒', '直发器', '按摩器', '足浴盆', '体重秤',
+        '衣帽架', '鞋柜', '书架', '博古架', '屏风', '摇椅', '吊床', '榻榻米',
+        '懒人沙发', '折叠床', '围裙', '袖套', '手套', '口罩', '帽子', '围巾',
+        '领带', '皮带', '腰带', '背带'
+      ],
+      hard: [
+        '缝纫机', '熨斗', '挂烫机', '干衣机', '消毒柜', '洗碗机', '厨余机', '净水器',
+        '软水机', '饮水机', '空气炸锅', '破壁机', '料理机', '厨师机', '酸奶机', '冰淇淋机',
+        '棉花糖机', '爆米花机', '烤串机', '蛋卷机', '熏香', '香薰', '精油', '扩香石',
+        '香炉', '盘香', '线香', '倒流香', '檀香', '沉香', '瓷器', '陶器',
+        '紫砂', '玻璃杯', '水晶杯', '保温杯', '焖烧杯', '旅行杯', '运动水壶', '军用水壶',
+      ],
+    }
+  },
+  occupations: {
+    name: '职业',
+    emoji: '👨‍⚕️',
+    words: {
+      easy: [
+        '老师', '医生', '护士', '警察', '军人', '律师', '厨师', '司机',
+        '演员', '歌手', '画家', '作家', '记者', '编辑', '翻译', '导游',
+        '会计', '出纳', '秘书', '前台', '程序员', '工程师', '设计师', '建筑师',
+        '消防员', '邮递员', '快递员', '外卖员', '销售员', '收银员', '理发师', '裁缝',
+        '木匠', '电工', '水暖工', '泥瓦匠', '清洁工', '保安', '门卫', '保姆',
+      ],
+      medium: [
+        '宇航员', '飞行员', '船长', '列车长', '公交司机', '的士司机', '货车司机', '挖掘机手',
+        '起重机手', '叉车司机', '法官', '检察官', '公证员', '仲裁员', '人民陪审', '律师助理',
+        '法医', '刑警', '交警', '特警', '导演', '编剧', '摄影师', '剪辑师',
+        '配音员', '主持人', '播音员', '灯光师', '化妆师', '造型师', '调酒师', '品酒师',
+        '茶艺师', '咖啡师', '面包师', '甜点师', '营养师', '配餐员', '试吃员', '美食评论',
+        '驯兽师', '饲养员', '兽医', '宠物美容', '动物训练', '导盲犬训', '警犬训练', '赛马训练',
+        '马术教练', '动物保育'
+      ],
+      hard: [
+        '考古学家', '天文学家', '地质学家', '气象学家', '海洋学家', '生物学家', '化学家', '物理学家',
+        '数学家', '哲学家', '文物修复', '古籍修复', '档案管理', '图书管理', '策展人', '鉴定师',
+        '拍卖师', '估价师', '珠宝鉴定', '古玩鉴定', '潜水员', '救生员', '打捞员', '消防队长',
+        '排爆手', '狙击手', '侦查员', '情报员', '密码破译', '网络安全', '品香师', '调香师',
+        '闻香师', '制香师'
+      ],
+    }
+  },
+  movies: {
+    name: '影视动漫',
+    emoji: '🎬',
+    words: {
+      easy: [
+        '西游记', '三国演义', '红楼梦', '水浒传', '还珠格格', '武林外传', '家有儿女', '爱情公寓',
+        '亮剑', '甄嬛传', '哪吒', '孙悟空', '猪八戒', '唐僧', '白龙马', '沙和尚',
+        '观音菩萨', '如来佛', '玉皇大帝', '王母娘娘', '哆啦A梦', '蜡笔小新', '樱桃小丸子', '名侦探柯南',
+        '海贼王', '火影忍者', '七龙珠', '美少女战士', '灌篮高手', '足球小将', '米老鼠', '唐老鸭',
+        '白雪公主', '灰姑娘', '睡美人', '小美人鱼', '美女与野兽', '狮子王', '花木兰', '功夫熊猫',
+        '超人', '蝙蝠侠', '蜘蛛侠', '钢铁侠', '美国队长', '雷神', '绿巨人', '黑寡妇',
+        '鹰眼', '灭霸', '变形金刚', '大黄蜂', '擎天柱', '威震天', '哥斯拉', '金刚',
+        '侏罗纪', '异形', '铁血战士', '终结者'
+      ],
+      medium: [
+        '大话西游', '功夫', '少林足球', '喜剧之王', '美人鱼', '唐伯虎点秋香', '九品芝麻官', '赌神',
+        '英雄本色', '无间道', '泰坦尼克', '阿凡达', '盗梦空间', '星际穿越', '黑客帝国', '指环王',
+        '哈利波特', '速度与激情', '复仇者联盟', '银河护卫队', '千与千寻', '龙猫', '天空之城', '哈尔的移动城堡',
+        '幽灵公主', '风之谷', '魔女宅急便', '悬崖上的金鱼姬', '起风了', '你的名字', '大闹天宫', '哪吒闹海',
+        '葫芦兄弟', '黑猫警长', '舒克和贝塔', '大头儿子', '喜羊羊', '熊出没', '猪猪侠', '铠甲勇士',
+        '进击的巨人', '东京食尸鬼', '鬼灭之刃', '咒术回战', '一拳超人', '灵能百分百', '钢之炼金术', '死亡笔记',
+        '叛逆的鲁路修', '命运石之门', '冰雪奇缘', '疯狂动物城', '超能陆战队', '寻梦环游记', '飞屋环游记', '机器人总动员',
+        '头脑特工队', '疯狂原始人', '驯龙高手', '神偷奶爸', '玩具总动员', '怪兽电力', '海底总动员', '汽车总动员',
+        '料理鼠王', '勇敢传说', '海洋奇缘', '魔发奇缘', '无敌破坏王', '精灵旅社', '猫和老鼠', '兔八哥',
+        '啄木鸟伍迪', '大力水手', '蓝精灵', '阿凡提', '三个和尚', '雪孩子', '九色鹿', '天书奇谭',
+      ],
+      hard: [
+        '琅琊榜', '庆余年', '长安十二时辰', '隐秘的角落', '沉默的真相', '白夜追凶', '山海情', '大江大河',
+        '人民的名义', '觉醒年代', '教父', '肖申克的救赎', '阿甘正传', '辛德勒名单', '美丽人生', '千钧一发',
+        '楚门的世界', '低俗小说', '搏击俱乐部', '记忆碎片', '新世纪福音战士', '攻壳机动队', '星际牛仔', '混沌武士',
+        '虫师', '夏目友人帐', '狼与香辛料', '命运守护夜', '魔法少女小圆', '化物语', '阿基拉', '红辣椒',
+        '未麻的部屋', '东京教父', '千年女优', '回忆三部曲', '蒸汽男孩', '人狼', '光明战士', '机动警察',
+        '楚门秀', '死亡诗社', '放牛班的春天', '天堂电影院', '海上钢琴师', '闻香识女人', '心灵捕手', '当幸福来敲门',
+        '绿皮书', '寄生虫', '第九区', '降临', '湮灭', '银翼杀手', '疯狂的麦克斯', '疯狂的石头',
+        '让子弹飞', '一步之遥', '鬼子来了', '阳光灿烂的日子'
+      ],
+    }
+  },
+  food: {
+    name: '美食',
+    emoji: '🍔',
+    words: {
+      easy: [
+        '米饭', '面条', '馒头', '包子', '饺子', '馄饨', '汤圆', '粽子',
+        '月饼', '年糕', '炒饭', '炒面', '汤面', '拌面', '拉面', '刀削面',
+        '炸酱面', '热干面', '担担面', '兰州拉面', '火锅', '麻辣烫', '烧烤', '串串',
+        '炸鸡', '汉堡', '披萨', '薯条', '寿司', '三明治', '蛋糕', '面包',
+        '饼干', '巧克力', '糖果', '冰淇淋', '布丁', '果冻', '蛋挞', '甜甜圈',
+        '鸡蛋', '牛奶', '豆浆', '油条', '煎饼', '豆腐', '豆皮', '豆干',
+        '腐竹', '豆腐脑', '红烧肉', '糖醋排骨', '宫保鸡丁', '鱼香肉丝', '麻婆豆腐', '水煮鱼',
+        '酸菜鱼', '回锅肉', '北京烤鸭', '东坡肉', '白菜', '青菜', '萝卜', '土豆',
+        '番茄', '黄瓜', '茄子', '辣椒', '豆角', '南瓜', '烤串', '铁板烧',
+        '关东煮', '卤煮', '炸串', '烤冷面', '手抓饼', '肉夹馍', '煎饼果子', '鸡蛋灌饼',
+      ],
+      medium: [
+        '小笼包', '生煎包', '灌汤包', '叉烧包', '奶黄包', '流沙包', '豆沙包', '菜包',
+        '肉包', '素包', '螺蛳粉', '酸辣粉', '过桥米线', '桂林米粉', '南昌拌粉', '湖南米粉',
+        '绵阳米粉', '遵义羊肉粉', '花溪牛肉粉', '柳州螺蛳粉', '夫妻肺片', '口水鸡', '棒棒鸡', '白切鸡',
+        '盐焗鸡', '叫花鸡', '三杯鸡', '黄焖鸡', '大盘鸡', '辣子鸡', '臭豆腐', '毛肚',
+        '黄喉', '鸭血', '脑花', '肥肠', '猪蹄', '鸡爪', '鸭脖', '兔头',
+        '提拉米苏', '马卡龙', '泡芙', '慕斯', '芝士蛋糕', '黑森林', '红丝绒', '布朗尼',
+        '舒芙蕾', '可颂', '牛排', '羊排', '鹅肝', '鱼子酱', '松露', '生蚝',
+        '龙虾', '帝王蟹', '鲍鱼', '海参', '煲仔饭', '盖浇饭', '卤肉饭', '鸡腿饭',
+        '叉烧饭', '烧鸭饭', '腊味饭', '荷叶饭', '竹筒饭', '菠萝饭'
+      ],
+      hard: [
+        '佛跳墙', '开水白菜', '文思豆腐', '大煮干丝', '清炖蟹粉', '狮子头', '拆烩鲢鱼头', '三套鸭',
+        '水晶肴肉', '松鼠桂鱼', '九转大肠', '葱烧海参', '油爆双脆', '糖醋鲤鱼', '德州扒鸡', '锅塌豆腐',
+        '奶汤蒲菜', '诗礼银杏', '孔府一品', '带子上朝', '灯影牛肉', '樟茶鸭子', '鸡豆花', '鱼香虾仁',
+        '锅巴肉片', '甜烧白', '咸烧白', '粉蒸肉', '叶儿粑', '三大炮', '龙井虾仁', '东坡肘子',
+        '叫花童鸡', '宋嫂鱼羹', '西湖醋鱼', '干炸响铃', '蜜汁火方', '绍式三鲜', '霉干菜扣肉', '糟烩鞭笋',
+        '佛手排骨', '护国菜', '潮州冻蟹', '白灼螺片', '蚝烙', '牛肉丸', '沙茶牛肉', '普宁豆酱鸡',
+        '潮汕卤鹅', '隆江猪脚', '艇仔粥', '及第粥', '炒河粉', '肠粉', '虾饺', '烧卖',
+        '叉烧酥', '榴莲酥', '蛋散', '马蹄糕'
+      ],
+    }
+  },
+  sports: {
+    name: '体育运动',
+    emoji: '⚽',
+    words: {
+      easy: [
+        '跑步', '游泳', '跳绳', '踢球', '投篮', '打球', '骑车', '爬山',
+        '散步', '做操', '足球', '篮球', '排球', '乒乓', '羽毛', '网球',
+        '棒球', '高尔夫', '保龄球', '台球', '体操', '武术', '太极', '瑜伽',
+        '拳击', '摔跤', '柔道', '跆拳道', '空手道', '击剑', '滑雪', '滑冰',
+        '滑板', '轮滑', '冲浪', '帆船', '皮划艇', '赛艇', '龙舟', '快艇',
+        '举重', '跳高', '跳远', '铅球', '标枪', '铁饼', '链球', '撑竿跳',
+        '三级跳', '百米跑', '拔河', '踢毽', '单杠', '放风筝', '掷飞盘', '踢沙包',
+        '丢沙包', '打弹珠', '拍皮球', '跳房子', '引体向上', '仰卧起坐', '俯卧撑', '深蹲',
+        '平板支撑', '开合跳', '高抬腿', '波比跳', '登山跑', '卷腹'
+      ],
+      medium: [
+        '马拉松', '铁人三项', '五项全能', '十项全能', '现代五项', '越野跑', '障碍跑', '接力赛',
+        '跨栏', '障碍赛', '沙滩排球', '水球', '手球', '曲棍球', '冰球', '垒球',
+        '板球', '壁球', '藤球', '毽球', '自由泳', '蛙泳', '蝶泳', '仰泳',
+        '混合泳', '花样游泳', '跳水', '潜水', '蹼泳', '公开水域', '花样滑冰', '速度滑冰',
+        '短道速滑', '冰壶', '雪车', '雪橇', '钢架雪车', '跳台滑雪', '高山滑雪', '越野滑雪',
+        '蹦床', '艺术体操', '健美操', '街舞', '霹雳舞', '拉丁舞', '摩登舞', '广场舞',
+        '肚皮舞', '钢管舞', '射箭', '射击', '飞镖', '滚球', '地掷球', '门球',
+        '槌球', '木球', '撞球', '斯诺克'
+      ],
+      hard: [
+        '自由式滑雪', '单板滑雪', '空中技巧', '雪上技巧', '坡面障碍', 'U型场地', '大跳台', '障碍追逐',
+        '平行大回转', '冬季两项', '攀岩', '抱石', '速降', '滑翔伞', '动力伞', '热气球',
+        '跳伞', '翼装飞行', '蹦极', '跑酷', '橄榄球', '美式足球', '澳式足球', '盖尔足球',
+        '合球', '巧固球', '躲避球', '浮士德球', '圆场棒球', '考夫球', '相扑', '合气道',
+        '居合道', '剑道', '弓道', '忍术', '巴西柔术', '以色列格斗', '菲律宾魔杖', '缅甸拳',
+      ],
+    }
+  },
+  emotions: {
+    name: '情绪表情',
+    emoji: '😄',
+    words: {
+      easy: [
+        '开心', '难过', '生气', '害怕', '惊讶', '讨厌', '喜欢', '爱',
+        '恨', '哭', '笑', '怒', '哀', '乐', '喜', '忧',
+        '愁', '烦', '闷', '慌', '激动', '感动', '兴奋', '快乐',
+        '幸福', '悲伤', '痛苦', '绝望', '失望', '委屈', '骄傲', '自豪',
+        '害羞', '尴尬', '紧张', '轻松'
+      ],
+      medium: [
+        '嫉妒', '羡慕', '崇拜', '仰慕', '迷恋', '痴迷', '沉醉', '陶醉',
+        '沉迷', '上瘾', '厌恶', '反感', '恶心', '鄙视', '轻视', '蔑视',
+        '不屑', '不满', '抱怨', '埋怨', '焦虑', '烦躁', '不安', '忐忑',
+        '惶恐', '惊慌', '恐惧', '胆怯', '懦弱', '退缩', '满足', '满意',
+        '欣慰', '宽慰', '释怀', '放下', '看开'
+      ],
+      hard: [
+        '惆怅', '彷徨', '迷茫', '困惑', '纠结', '矛盾', '挣扎', '煎熬',
+        '折磨', '压抑', '怅然若失', '患得患失', '若有所失', '茫然若失', '魂不守舍', '心不在焉',
+        '六神无主', '心神不宁', '坐立不安', '寝食难安', '愤愤不平', '义愤填膺', '怒不可遏', '暴跳如雷',
+        '气急败坏', '恼羞成怒', '咬牙切齿', '恨之入骨', '深恶痛绝', '不共戴天'
+      ],
+    }
+  },
+  nature: {
+    name: '自然景物',
+    emoji: '🌳',
+    words: {
+      easy: [
+        '太阳', '月亮', '星星', '云', '雨', '雪', '风', '雷',
+        '电', '山', '水', '河', '海', '湖', '江', '溪',
+        '泉', '瀑布', '森林', '草原', '花', '草', '树', '叶',
+        '竹', '松', '梅', '兰', '菊', '荷', '石头', '沙子',
+        '泥土', '灰尘', '沙漠', '戈壁', '沼泽', '湿地', '冰川', '雪山',
+        '日出', '日落', '彩虹', '晚霞', '朝霞', '蓝天', '白云', '星空',
+        '月光', '阳光'
+      ],
+      medium: [
+        '火山', '地震', '海啸', '台风', '龙卷风', '沙尘暴', '暴风雪', '泥石流',
+        '山体滑坡', '雪崩', '钟乳石', '石笋', '石柱', '溶洞', '天坑', '峡谷',
+        '裂谷', '盆地', '高原', '丘陵', '珊瑚礁', '红树林', '热带雨林', '针叶林',
+        '阔叶林', '混交林', '原始森林', '竹林', '芦苇荡', '薰衣草田', '北极光', '极昼',
+        '极夜', '日食', '月食', '流星雨', '彗星', '银河', '星座', '北斗七星',
+        '温泉', '间歇泉', '地热', '火山口', '陨石坑', '喀斯特', '丹霞', '雅丹',
+        '张家界', '桂林山水', '梯田', '茶园', '桑基鱼塘', '垛田', '圩田', '坎儿井',
+        '都江堰', '灵渠', '京杭大运河', '红旗渠'
+      ],
+      hard: [
+        '海市蜃楼', '佛光', '幻日', '日晕', '月晕', '环地平弧', '环天顶弧', '曙暮光',
+        '维纳斯带', '绿闪', '冰塔林', '冰蘑菇', '冰洞', '蓝冰', '冰舌', '冰碛',
+        '冰斗', '刃脊', '角峰', '羊背石', '硅化木', '化石林', '石林', '土林',
+        '蘑菇石', '风蚀柱', '海蚀崖', '海蚀洞', '海拱', '海蚀柱', '沸湖', '沥青湖',
+        '彩色湖', '盐湖', '干盐湖', '潟湖', '牛轭湖', '冰蚀湖', '堰塞湖', '火山湖',
+      ],
+    }
+  },
+  transport: {
+    name: '交通工具',
+    emoji: '🚗',
+    words: {
+      easy: [
+        '汽车', '公交车', '地铁', '火车', '高铁', '飞机', '轮船', '自行车',
+        '电动车', '摩托车', '出租车', '网约车', '校车', '警车', '救护车', '消防车',
+        '卡车', '面包车', '吉普车', '跑车', '帆船', '游艇', '快艇', '皮划艇',
+        '木船', '竹筏', '轮渡', '客轮', '货轮', '油轮', '直升机', '客机',
+        '战斗机', '滑翔机', '热气球', '飞艇', '降落伞', '无人机', '火箭', '宇宙飞船',
+      ],
+      medium: [
+        '房车', '越野车', '敞篷车', '轿车', 'SUV', 'MPV', '皮卡', '旅行车',
+        '拖车', '挂车', '有轨电车', '无轨电车', '轻轨', '磁悬浮', '单轨列车', '缆车',
+        '索道', '观光车', '摆渡车', '接驳车', '独木舟', '龙舟', '赛艇', '帆板',
+        '水上摩托', '气垫船', '水翼船', '破冰船', '科考船', '集装箱船', '私人飞机', '公务机',
+        '水上飞机', '垂直起降', '预警机', '加油机', '运输机', '轰炸机', '侦察机', '隐形战机',
+        '共享单车', '共享电单车', '共享汽车', '网约巴士', '定制公交', '快速公交', 'BRT', '智轨',
+        '云轨', '空铁'
+      ],
+      hard: [
+        '两栖车', '雪地车', '沙地车', '全地形车', '履带车', '装甲车', '坦克', '步战车',
+        '自行火炮', '导弹车', '手推车', '黄包车', '三轮车', '倒骑驴', '鸡公车', '独轮车',
+        '轿子', '滑竿', '马车', '牛车', '三桅帆船', '卡拉维尔', '盖伦船', '飞剪船',
+        '铁甲舰', '无畏舰', '战列舰', '巡洋舰', '驱逐舰', '护卫舰', '飞翼', '扑翼机',
+        '旋翼机', '倾转旋翼', '地效飞行器', '高超音速', '空天飞机', '太空电梯', '星际飞船', '曲速引擎',
+      ],
+    }
+  },
+  tech: {
+    name: '科技电子',
+    emoji: '📱',
+    words: {
+      easy: [
+        '手机', '电脑', '平板', '电视', '耳机', '音箱', '鼠标', '键盘',
+        '屏幕', '摄像头', '打印机', '扫描仪', '投影仪', '路由器', 'U盘', '硬盘',
+        '充电器', '数据线', '充电宝', '麦克风', '机器人', '无人机', '智能手表', '智能手环',
+        '智能音箱', 'VR眼镜', '3D打印', '人脸识别', '指纹解锁', '语音助手', 'WiFi', '蓝牙',
+        'GPS', 'NFC', '5G', '4G', 'USB', 'HDMI', 'SD卡', 'SIM卡',
+        '游戏机', '手柄', '遥控器', '计算器', '电子书', '电子词典', '录音笔', '翻译机',
+        '点读笔'
+      ],
+      medium: [
+        '人工智能', '机器学习', '深度学习', '神经网络', '自然语言', '计算机视觉', '自动驾驶', '智能家居',
+        '物联网', '区块链', '虚拟现实', '增强现实', '混合现实', '全息投影', '透明显示', '柔性屏幕',
+        '折叠屏', '曲面屏', '墨水屏', '裸眼3D', '云存储', '云计算', '边缘计算', '量子计算',
+        '超级计算机', '服务器', '数据中心', '液冷散热', '光刻机', '芯片', '生物识别', '虹膜识别',
+        '声纹识别', '步态识别', '静脉识别', '掌纹识别', 'DNA识别', '脑机接口', '神经接口', '意念控制',
+        '卫星导航', '北斗', '伽利略', '格洛纳斯', '星链', '量子通信'
+      ],
+      hard: [
+        '数字孪生', '元宇宙', 'Web3', 'DAO', 'DeFi', 'NFT', '智能合约', '去中心化',
+        '共识机制', '零知识证明', '碳纳米管', '石墨烯', '超导材料', '拓扑绝缘体', '量子点', '光子晶体',
+        '超材料', '记忆合金', '自修复材料', '压电材料', '核聚变', '核裂变', '冷核聚变', '托卡马克',
+        '仿星器', '惯性约束', '磁约束', '激光核聚变', 'Z箍缩', '球马克', '太空电梯', '太空太阳能',
+        '近地轨道', '地月空间', '拉格朗日点', '小行星采矿', '太空制造', '原位资源利用', '闭环生命', '人工重力',
+      ],
+    }
+  },
+  body: {
+    name: '身体部位',
+    emoji: '🦴',
+    words: {
+      easy: [
+        '头', '脸', '眼睛', '鼻子', '嘴巴', '耳朵', '眉毛', '牙齿',
+        '舌头', '下巴', '脖子', '肩膀', '手臂', '手掌', '手指', '指甲',
+        '胸部', '肚子', '背部', '腰', '腿', '膝盖', '脚', '脚趾',
+        '头发', '皮肤', '骨头', '肌肉', '血液', '血管'
+      ],
+      medium: [
+        '额头', '脸颊', '颧骨', '鼻梁', '鼻孔', '人中', '嘴唇', '牙龈',
+        '舌苔', '扁桃体', '锁骨', '肩胛骨', '肱二头', '肱三头', '前臂', '手腕',
+        '指关节', '虎口', '掌心', '手背', '肋骨', '胸骨', '脊椎', '骨盆',
+        '髋关节', '大腿', '小腿', '脚踝', '脚后跟', '足弓'
+      ],
+      hard: [
+        '囟门', '蝶骨', '筛骨', '颞骨', '枕骨', '顶骨', '额骨', '鼻骨',
+        '泪骨', '犁骨', '椎间盘', '半月板', '韧带', '肌腱', '筋膜', '关节囊',
+        '滑膜', '软骨', '骨膜', '骨髓'
+      ],
+    }
+  },
+  instrument: {
+    name: '乐器',
+    emoji: '🎸',
+    words: {
+      easy: [
+        '钢琴', '吉他', '小提琴', '大提琴', '口琴', '笛子', '二胡', '古筝',
+        '琵琶', '鼓', '架子鼓', '手鼓', '铃鼓', '三角铁', '沙锤', '响板',
+        '木鱼', '锣', '钹', '编钟', '喇叭', '小号', '长号', '圆号',
+        '大号', '萨克斯', '单簧管', '双簧管', '长笛', '短笛'
+      ],
+      medium: [
+        '电吉他', '贝斯', '尤克里里', '曼陀林', '班卓琴', '竖琴', '扬琴', '马林巴',
+        '木琴', '颤音琴', '笙', '箫', '唢呐', '埙', '排箫', '葫芦丝',
+        '巴乌', '马头琴', '冬不拉', '热瓦普', '定音鼓', '康加鼓', '邦戈鼓', '非洲鼓',
+        '箱鼓', '巫毒鼓', '钢鼓', '太鼓', '堂鼓', '排鼓', '管风琴', '电子琴',
+        '合成器', '风琴', '手风琴', '口风琴', '钢片琴', '古钢琴', '羽管键琴', '自动钢琴',
+      ],
+      hard: [
+        '西塔尔', '乌德琴', '桑图尔', '卡龙琴', '都塔尔', '弹布尔', '艾捷克', '胡西塔尔',
+        '萨塔尔', '库布孜', '锯琴', '特雷门', '水琴', '玻璃琴', '石头琴', '海螺号',
+        '迪吉里杜', '口弦', '卡祖笛', '陶笛'
+      ],
+    }
+  },
+  stationery: {
+    name: '文具',
+    emoji: '✏️',
+    words: {
+      easy: [
+        '笔', '铅笔', '钢笔', '圆珠笔', '毛笔', '橡皮', '尺子', '三角尺',
+        '量角器', '圆规', '书包', '文具盒', '本子', '书', '课本', '练习本',
+        '笔记本', '草稿本', '作业本', '日记本', '剪刀', '胶水', '胶带', '订书机',
+        '回形针', '图钉', '大头针', '夹子', '文件夹', '档案袋'
+      ],
+      medium: [
+        '马克笔', '水彩笔', '荧光笔', '勾线笔', '针管笔', '秀丽笔', '白板笔', '粉笔',
+        '蜡笔', '油画棒', '修正带', '修正液', '橡皮擦', '可擦笔', '热可擦', '墨囊',
+        '墨水瓶', '砚台', '墨条', '宣纸', '卷笔刀', '削笔器', '笔筒', '笔架',
+        '笔袋', '笔帘', '书签', '书皮', '书立', '桌面书架', '打孔器', '切纸刀',
+        '裁纸刀', '美工刀', '刻刀', '垫板'
+      ],
+      hard: [
+        '蘸水笔', '玻璃笔', '羽毛笔', '竹笔', '芦苇笔', '铁笔', '蜡纸', '复写纸',
+        '描图纸', '硫酸纸', '活页本', '线圈本', '缝线本', '线装本', '蝴蝶装', '包背装',
+        '经折装', '旋风装', '梵夹装', '龙鳞装'
+      ],
+    }
+  },
+  color_shape: {
+    name: '颜色形状',
+    emoji: '🔴',
+    words: {
+      easy: [
+        '红色', '蓝色', '绿色', '黄色', '白色', '黑色', '紫色', '粉色',
+        '橙色', '灰色', '圆形', '方形', '三角形', '长方形', '正方形', '菱形',
+        '梯形', '椭圆', '五角星', '心形'
+      ],
+      medium: [
+        '金色', '银色', '棕色', '褐色', '米色', '驼色', '卡其', '藏蓝',
+        '天蓝', '深蓝', '六边形', '八边形', '多边形', '扇形', '弓形', '弧形',
+        '月牙形', '水滴形', '柳叶形', '桃形', '正十二面体', '正二十面体', '立方体', '长方体',
+        '圆柱体', '圆锥体', '球体', '棱锥', '棱柱', '圆台'
+      ],
+      hard: [
+        '靛蓝', '青莲', '黛色', '缟色', '赭色', '绛紫', '檀色', '鸦青',
+        '月白', '藕荷'
+      ],
+    }
+  },
+  festival: {
+    name: '节日习俗',
+    emoji: '🎊',
+    words: {
+      easy: [
+        '春节', '元宵节', '清明节', '端午节', '中秋节', '七夕', '重阳节', '除夕',
+        '元旦', '国庆节', '劳动节', '儿童节', '教师节', '母亲节', '父亲节', '情人节',
+        '圣诞节', '感恩节', '万圣节', '复活节', '放鞭炮', '贴春联', '包饺子', '吃汤圆',
+        '赏月', '吃月饼', '赛龙舟', '吃粽子', '扫墓', '踏青'
+      ],
+      medium: [
+        '腊八节', '小年', '元宵', '寒食节', '中元节', '下元节', '冬至', '立春',
+        '立夏', '立秋', '财神节', '灶神节', '观音诞', '妈祖诞', '关公诞', '孔子诞',
+        '佛诞日', '成道日', '浴佛节', '盂兰盆', '拜年', '守岁', '压岁钱', '舞龙',
+        '舞狮', '踩高跷', '扭秧歌', '猜灯谜', '赏花灯', '放河灯', '乞巧', '祭祖',
+        '登高', '插茱萸', '饮菊花酒', '挂艾草', '系五彩绳', '画额', '佩香囊', '雄黄酒',
+        '烧纸钱', '点爆竹', '迎神', '送神', '祭灶王'
+      ],
+      hard: [
+        '人日', '天穿节', '填仓节', '龙抬头', '花朝节', '上巳节', '社日', '天贶节',
+        '观莲节', '祭灶', '火把节', '泼水节', '那达慕', '古尔邦', '开斋节', '藏历新年',
+        '雪顿节', '沐浴节', '望果节', '萨嘎达瓦', '烧塔', '走百病', '送穷', '迎财神',
+        '破五'
+      ],
+    }
+  },
+  history: {
+    name: '历史人物',
+    emoji: '👑',
+    words: {
+      easy: [
+        '孔子', '孟子', '老子', '庄子', '孙子', '墨子', '韩非子', '屈原',
+        '李白', '杜甫', '秦始皇', '汉武帝', '唐太宗', '宋太祖', '朱元璋', '康熙',
+        '乾隆', '孙中山', '毛泽东', '周恩来', '诸葛亮', '关羽', '张飞', '赵云',
+        '曹操', '刘备', '孙权', '周瑜', '吕布', '貂蝉', '岳飞', '文天祥',
+        '郑成功', '林则徐', '戚继光', '霍去病', '卫青', '李广', '项羽', '刘邦',
+        '武则天', '慈禧', '杨贵妃', '王昭君', '西施'
+      ],
+      medium: [
+        '司马迁', '班固', '司马光', '欧阳修', '苏轼', '王安石', '范仲淹', '辛弃疾',
+        '陆游', '李清照', '李世民', '赵匡胤', '成吉思汗', '忽必烈', '朱棣', '雍正',
+        '皇太极', '努尔哈赤', '铁木真', '窝阔台', '鲁班', '张衡', '蔡伦', '毕昇',
+        '华佗', '张仲景', '李时珍', '孙思邈', '扁鹊', '祖冲之', '王羲之', '颜真卿',
+        '柳公权', '吴道子', '顾恺之', '郑板桥', '唐伯虎', '徐悲鸿', '齐白石', '张大千',
+        '康有为', '梁启超', '谭嗣同', '李鸿章', '曾国藩', '张之洞', '左宗棠', '袁世凯',
+        '段祺瑞', '冯玉祥'
+      ],
+      hard: [
+        '鬼谷子', '姜子牙', '周公', '管仲', '商鞅', '李斯', '张仪', '苏秦',
+        '范蠡', '伍子胥', '贾谊', '晁错', '董仲舒', '东方朔', '王莽', '刘秀',
+        '班超', '张骞', '郑和', '玄奘', '郦道元', '贾思勰', '沈括', '郭守敬',
+        '宋应星', '徐光启', '李善兰', '詹天佑', '钱学森', '邓稼先', '王阳明', '朱熹',
+        '程颐', '程颢', '周敦颐', '陆九渊', '黄宗羲', '顾炎武', '王夫之', '戴震',
+      ],
+    }
+  },
+  fruit_veg: {
+    name: '水果蔬菜',
+    emoji: '🍎',
+    words: {
+      easy: [
+        '苹果', '香蕉', '橘子', '葡萄', '西瓜', '草莓', '桃子', '梨',
+        '芒果', '菠萝', '樱桃', '柠檬', '猕猴桃', '荔枝', '龙眼', '石榴',
+        '柿子', '杨梅', '枇杷', '李子', '白菜', '青菜', '菠菜', '芹菜',
+        '韭菜', '香菜', '生菜', '油麦菜', '空心菜', '卷心菜', '萝卜', '胡萝卜',
+        '土豆', '番茄', '黄瓜', '茄子', '辣椒', '豆角', '南瓜', '冬瓜',
+        '洋葱', '大蒜', '姜', '葱', '藕', '荸荠', '芋头', '红薯',
+        '玉米', '花生'
+      ],
+      medium: [
+        '山竹', '榴莲', '火龙果', '牛油果', '百香果', '蓝莓', '桑葚', '无花果',
+        '红毛丹', '释迦果', '莲雾', '杨桃', '芭乐', '番石榴', '人参果', '蛇皮果',
+        '鸡蛋果', '神秘果', '面包果', '椰枣', '西兰花', '花椰菜', '紫甘蓝', '芥蓝',
+        '茼蒿', '苋菜', '蕨菜', '芦笋', '秋葵', '豆芽', '苦瓜', '丝瓜',
+        '西葫芦', '瓠子', '佛手瓜', '蛇瓜', '砍瓜', '节瓜', '毛豆', '豌豆',
+        '蚕豆', '豇豆', '扁豆', '四季豆', '荷兰豆', '刀豆', '眉豆', '鹰嘴豆',
+        '芸豆', '绿豆芽'
+      ],
+      hard: [
+        '嘉宝果', '菲油果', '金星果', '星苹果', '牛奶果', '蛋黄果', '木苹果', '南酸枣',
+        '余甘子', '桃金娘', '宝塔菜', '罗马花椰', '宝塔花菜', '儿菜', '抱子甘蓝', '球茎茴香',
+        '根芹', '欧防风', '洋蓟', '辣根', '地环', '草石蚕', '雪莲果', '菊芋',
+        '蕉芋', '魔芋', '山药', '牛蒡', '婆罗门参', '黑皮鸡枞'
+      ],
+    }
+  },
+  weather: {
+    name: '天气现象',
+    emoji: '🌈',
+    words: {
+      easy: [
+        '晴天', '阴天', '多云', '下雨', '下雪', '刮风', '打雷', '闪电',
+        '彩虹', '雾', '冰雹', '霜', '露水', '炎热', '寒冷', '温暖',
+        '凉爽', '潮湿', '干燥', '闷热', '暴雨', '小雨', '中雨', '大雨',
+        '阵雨', '毛毛雨'
+      ],
+      medium: [
+        '暴风雪', '沙尘暴', '台风', '飓风', '龙卷风', '雷阵雨', '暴风雨', '雷暴',
+        '冰风暴', '冻雨', '雾霾', '霾', '浓雾', '大雾', '辐射雾', '平流雾',
+        '海雾', '锋面雾', '蒸发雾', '山雾', '日晕', '月晕', '幻日', '海市蜃楼',
+        '佛光', '积云', '层云', '卷云', '积雨云', '卷积云', '晴朗', '阴冷',
+        '湿热', '干冷', '温润'
+      ],
+      hard: [
+        '超级单体', '中气旋', '下击暴流', '微下击暴', '飑线', '对流云团', '雨幡', '砧状云',
+        '乳状云', '滚轴云', '焚风', '布拉风', '钦诺克风', '西洛可风', '密史脱拉', '哈麦丹风',
+        '极地东风', '信风', '盛行西风', '季风'
+      ],
+    }
+  },
+  campus: {
+    name: '校园生活',
+    emoji: '🎓',
+    words: {
+      easy: [
+        '上课', '下课', '举手', '发言', '黑板', '粉笔', '讲台', '课桌',
+        '课间', '早读', '晚自习', '考试', '答题', '交卷', '满分', '及格',
+        '补考', '罚站', '拖堂', '擦黑板', '扫地', '背书', '默写', '听写',
+        '抄作业', '班长', '课代表', '值日生', '同桌', '班主任', '食堂', '打饭',
+        '排队', '宿舍', '操场', '跑步', '做操', '升旗', '眼保健操', '图书馆',
+        '书包', '校服', '红领巾', '作业', '黑板报', '暑假', '寒假', '开学',
+        '放假', '报到', '迟到', '请假', '体育课', '运动会', '接力赛', '拔河',
+        '跳远', '跳高', '班会', '家长会', '春游', '秋游', '毕业照', '三好学生',
+        '奖学金'
+      ],
+      medium: [
+        '军训', '教官', '站军姿', '踢正步', '拉练', '打靶', '队列', '豆腐块被子',
+        '内务整理', '随堂测验', '月考', '期中考', '期末考', '高考', '中考', '模拟考',
+        '作弊', '打小抄', '传纸条', '走神', '打瞌睡', '转笔', '化学实验', '试管',
+        '酒精灯', '显微镜', '火山爆发', '地球仪', '算盘', '圆周率', '勾股定理', '苹果落地',
+        '光合作用', '指南针', '日食', '月食', '杠杆', '竞选', '辩论赛', '文艺汇演',
+        '毕业典礼', '迎新晚会', '合唱比赛', '演讲比赛', '手抄报', '志愿者', '社会实践', '成人礼',
+        '毕业答辩', '躺平', '内卷', '摆烂', '摸鱼', '划水', '上头', '真香',
+        '种草', '拔草', '破防', '社死', '凡尔赛', '打工人', '显眼包', '松弛感',
+        '爷青回', '吃瓜', '吐槽', '翻车', '下头', '画饼', '甩锅', '背锅',
+        '吃土', '搬砖', '气氛组', 'emo', 'yyds', '绝绝子', '蚌埠住了'
+      ],
+      hard: [
+        '牛顿定律', '万有引力', '相对论', '元素周期表', 'DNA双螺旋', '细胞分裂', '达尔文进化论', '适者生存',
+        '哥白尼日心说', '哥伦布发现新大陆', '丝绸之路', '工业革命', '五四运动', '文艺复兴', '浮力定律', '电磁感应',
+        '化学反应', '杠杆原理', '程门立雪', '学富五车', '十年寒窗', '金榜题名', '学以致用', '升学率',
+        '分数线', '录取通知书', '保送', '学神', '学霸', '学渣', '卷王', '小镇做题家',
+        '素质教育', '填鸭式教育', '德智体美劳', '命运的齿轮开始转动', '轻舟已过万重山', '精神内耗', '多巴胺穿搭', '精神状态美丽',
+        '特种兵式旅游', '反向留学', '社恐', '电子榨菜', '早C晚A', 'city不city', '听君一席话'
+      ],
+    }
+  }
+};
+
+const UNDERCOVER_PAIRS = [
+  
+  { normal: '猫', undercover: '狗', diff: 'easy' },
+  { normal: '桌子', undercover: '椅子', diff: 'easy' },
+  { normal: '太阳', undercover: '月亮', diff: 'easy' },
+  { normal: '警察', undercover: '小偷', diff: 'easy' },
+  { normal: '医生', undercover: '护士', diff: 'easy' },
+  { normal: '老师', undercover: '学生', diff: 'easy' },
+  { normal: '父亲', undercover: '母亲', diff: 'easy' },
+  { normal: '哥哥', undercover: '姐姐', diff: 'easy' },
+  { normal: '苹果', undercover: '香蕉', diff: 'easy' },
+  { normal: '汽车', undercover: '火车', diff: 'easy' },
+  { normal: '钢笔', undercover: '铅笔', diff: 'easy' },
+  { normal: '冰箱', undercover: '空调', diff: 'easy' },
+  { normal: '手机', undercover: '电脑', diff: 'easy' },
+  { normal: '书包', undercover: '背包', diff: 'easy' },
+  { normal: '裙子', undercover: '裤子', diff: 'easy' },
+  { normal: '帽子', undercover: '围巾', diff: 'easy' },
+  { normal: '袜子', undercover: '鞋子', diff: 'easy' },
+  { normal: '衬衫', undercover: '外套', diff: 'easy' },
+  { normal: '米饭', undercover: '面条', diff: 'easy' },
+  { normal: '茶', undercover: '咖啡', diff: 'easy' },
+  { normal: '啤酒', undercover: '白酒', diff: 'easy' },
+  { normal: '牛奶', undercover: '豆浆', diff: 'easy' },
+  { normal: '西瓜', undercover: '哈密瓜', diff: 'easy' },
+  { normal: '橘子', undercover: '柠檬', diff: 'easy' },
+  { normal: '草莓', undercover: '蓝莓', diff: 'easy' },
+  { normal: '老虎', undercover: '狮子', diff: 'easy' },
+  { normal: '鲨鱼', undercover: '鲸鱼', diff: 'easy' },
+  { normal: '蝴蝶', undercover: '蜻蜓', diff: 'easy' },
+  { normal: '蚂蚁', undercover: '蜜蜂', diff: 'easy' },
+  { normal: '兔子', undercover: '松鼠', diff: 'easy' },
+  { normal: '蛇', undercover: '蜥蜴', diff: 'easy' },
+  { normal: '乌龟', undercover: '蜗牛', diff: 'easy' },
+  { normal: '春天', undercover: '秋天', diff: 'easy' },
+  { normal: '夏天', undercover: '冬天', diff: 'easy' },
+  { normal: '雨', undercover: '雪', diff: 'easy' },
+  { normal: '风', undercover: '雷', diff: 'easy' },
+  { normal: '山', undercover: '河', diff: 'easy' },
+  { normal: '海', undercover: '湖', diff: 'easy' },
+  { normal: '树', undercover: '花', diff: 'easy' },
+  { normal: '星星', undercover: '月亮', diff: 'easy' },
+  { normal: '飞机', undercover: '轮船', diff: 'easy' },
+  { normal: '自行车', undercover: '电动车', diff: 'easy' },
+  { normal: '地铁', undercover: '公交', diff: 'easy' },
+  { normal: '筷子', undercover: '叉子', diff: 'easy' },
+  { normal: '碗', undercover: '盘子', diff: 'easy' },
+  { normal: '杯子', undercover: '瓶子', diff: 'easy' },
+  { normal: '刀', undercover: '剪刀', diff: 'easy' },
+  { normal: '枕头', undercover: '被子', diff: 'easy' },
+  { normal: '沙发', undercover: '床', diff: 'easy' },
+  { normal: '门', undercover: '窗', diff: 'easy' },
+  { normal: '地板', undercover: '天花板', diff: 'easy' },
+  { normal: '厨房', undercover: '卫生间', diff: 'easy' },
+  { normal: '客厅', undercover: '卧室', diff: 'easy' },
+  { normal: '篮球', undercover: '足球', diff: 'easy' },
+  { normal: '乒乓球', undercover: '羽毛球', diff: 'easy' },
+  { normal: '跑步', undercover: '走路', diff: 'easy' },
+  { normal: '唱歌', undercover: '跳舞', diff: 'easy' },
+  { normal: '画画', undercover: '书法', diff: 'easy' },
+  { normal: '钢琴', undercover: '吉他', diff: 'easy' },
+  { normal: '厨师', undercover: '服务员', diff: 'easy' },
+  { normal: '保安', undercover: '警察', diff: 'easy' },
+  { normal: '消防员', undercover: '警察', diff: 'easy' },
+  { normal: '司机', undercover: '飞行员', diff: 'easy' },
+  { normal: '工人', undercover: '农民', diff: 'easy' },
+  { normal: '士兵', undercover: '警察', diff: 'easy' },
+  { normal: '法官', undercover: '律师', diff: 'easy' },
+  { normal: '市长', undercover: '省长', diff: 'easy' },
+  { normal: '眼镜', undercover: '墨镜', diff: 'easy' },
+  { normal: '草', undercover: '花', diff: 'easy' },
+  { normal: '游泳', undercover: '潜水', diff: 'easy' },
+
+  
+  { normal: '面包', undercover: '馒头', diff: 'medium' },
+  { normal: '游泳', undercover: '洗澡', diff: 'medium' },
+  { normal: '学霸', undercover: '学渣', diff: 'medium' },
+  { normal: '饺子', undercover: '包子', diff: 'medium' },
+  { normal: '可乐', undercover: '雪碧', diff: 'medium' },
+  { normal: '微信', undercover: 'QQ', diff: 'medium' },
+  { normal: '淘宝', undercover: '京东', diff: 'medium' },
+  { normal: '微博', undercover: '朋友圈', diff: 'medium' },
+  { normal: '高铁', undercover: '动车', diff: 'medium' },
+  { normal: '口红', undercover: '唇膏', diff: 'medium' },
+  { normal: '防晒霜', undercover: '面霜', diff: 'medium' },
+  { normal: '洗发水', undercover: '沐浴露', diff: 'medium' },
+  { normal: '毛巾', undercover: '浴巾', diff: 'medium' },
+  { normal: '拖鞋', undercover: '凉鞋', diff: 'medium' },
+  { normal: '围巾', undercover: '领带', diff: 'medium' },
+  { normal: '戒指', undercover: '项链', diff: 'medium' },
+  { normal: '耳环', undercover: '耳钉', diff: 'medium' },
+  { normal: '手表', undercover: '手环', diff: 'medium' },
+  { normal: '钱包', undercover: '卡包', diff: 'medium' },
+  { normal: '台灯', undercover: '吊灯', diff: 'medium' },
+  { normal: '蜡烛', undercover: '火柴', diff: 'medium' },
+  { normal: '雨伞', undercover: '遮阳伞', diff: 'medium' },
+  { normal: '眼镜', undercover: '隐形眼镜', diff: 'medium' },
+  { normal: '蛋糕', undercover: '面包', diff: 'medium' },
+  { normal: '薯片', undercover: '饼干', diff: 'medium' },
+  { normal: '果冻', undercover: '布丁', diff: 'medium' },
+  { normal: '酸奶', undercover: '牛奶', diff: 'medium' },
+  { normal: '元宵', undercover: '汤圆', diff: 'medium' },
+  { normal: '油条', undercover: '麻花', diff: 'medium' },
+  { normal: '烧饼', undercover: '煎饼', diff: 'medium' },
+  { normal: '火锅', undercover: '麻辣烫', diff: 'medium' },
+  { normal: '烧烤', undercover: '烤肉', diff: 'medium' },
+  { normal: '红茶', undercover: '绿茶', diff: 'medium' },
+  { normal: '奶茶', undercover: '咖啡', diff: 'medium' },
+  { normal: '矿泉水', undercover: '纯净水', diff: 'medium' },
+  { normal: '橙子', undercover: '柚子', diff: 'medium' },
+  { normal: '樱桃', undercover: '李子', diff: 'medium' },
+  { normal: '葡萄', undercover: '提子', diff: 'medium' },
+  { normal: '桂圆', undercover: '荔枝', diff: 'medium' },
+  { normal: '孔雀', undercover: '鹦鹉', diff: 'medium' },
+  { normal: '企鹅', undercover: '鸵鸟', diff: 'medium' },
+  { normal: '金鱼', undercover: '锦鲤', diff: 'medium' },
+  { normal: '龙虾', undercover: '螃蟹', diff: 'medium' },
+  { normal: '章鱼', undercover: '乌贼', diff: 'medium' },
+  { normal: '海豚', undercover: '海豹', diff: 'medium' },
+  { normal: '樱花', undercover: '桃花', diff: 'medium' },
+  { normal: '玫瑰', undercover: '月季', diff: 'medium' },
+  { normal: '荷花', undercover: '睡莲', diff: 'medium' },
+  { normal: '松树', undercover: '柏树', diff: 'medium' },
+  { normal: '地震', undercover: '海啸', diff: 'medium' },
+  { normal: '台风', undercover: '龙卷风', diff: 'medium' },
+  { normal: '彩虹', undercover: '极光', diff: 'medium' },
+  { normal: '沙漠', undercover: '戈壁', diff: 'medium' },
+  { normal: '瀑布', undercover: '喷泉', diff: 'medium' },
+  { normal: '日出', undercover: '日落', diff: 'medium' },
+  { normal: '图书馆', undercover: '书店', diff: 'medium' },
+  { normal: '电影院', undercover: '剧院', diff: 'medium' },
+  { normal: '超市', undercover: '商场', diff: 'medium' },
+  { normal: '医院', undercover: '诊所', diff: 'medium' },
+  { normal: '银行', undercover: '交易所', diff: 'medium' },
+  { normal: '护照', undercover: '签证', diff: 'medium' },
+  { normal: '身份证', undercover: '驾照', diff: 'medium' },
+  { normal: '毕业证', undercover: '学位证', diff: 'medium' },
+  { normal: '毛巾', undercover: '纸巾', diff: 'medium' },
+  { normal: '蜜蜂', undercover: '黄蜂', diff: 'medium' },
+  { normal: '猕猴桃', undercover: '火龙果', diff: 'medium' },
+  { normal: '菠萝', undercover: '榴莲', diff: 'medium' },
+  { normal: '双面胶', undercover: '透明胶', diff: 'medium' },
+  { normal: '蜻蜓', undercover: '萤火虫', diff: 'medium' },
+
+  
+  
+  { normal: '饺子', undercover: '馄饨', diff: 'hard' },
+  { normal: '豆腐', undercover: '豆花', diff: 'hard' },
+  { normal: '豆浆', undercover: '豆奶', diff: 'hard' },
+  { normal: '冰棍', undercover: '雪糕', diff: 'hard' },
+  { normal: '白糖', undercover: '冰糖', diff: 'hard' },
+  { normal: '醋', undercover: '酱油', diff: 'hard' },
+  { normal: '拿铁', undercover: '摩卡', diff: 'hard' },
+
+  
+  { normal: '枕头', undercover: '抱枕', diff: 'hard' },
+  { normal: '纸巾', undercover: '湿巾', diff: 'hard' },
+  { normal: '毛巾', undercover: '抹布', diff: 'hard' },
+  { normal: '棉袄', undercover: '羽绒服', diff: 'hard' },
+  { normal: '毛衣', undercover: '针织衫', diff: 'hard' },
+  { normal: '风衣', undercover: '大衣', diff: 'hard' },
+  { normal: '戒指', undercover: '钻戒', diff: 'hard' },
+  { normal: '领带', undercover: '领结', diff: 'hard' },
+  { normal: '睡衣', undercover: '家居服', diff: 'hard' },
+  { normal: '旗袍', undercover: '汉服', diff: 'hard' },
+
+  
+  { normal: '口红', undercover: '腮红', diff: 'hard' },
+  { normal: '眉笔', undercover: '眼线笔', diff: 'hard' },
+  { normal: '粉底', undercover: '遮瑕', diff: 'hard' },
+  { normal: '指甲油', undercover: '甲油胶', diff: 'hard' },
+  { normal: '面膜', undercover: '面霜', diff: 'hard' },
+  { normal: '爽肤水', undercover: '乳液', diff: 'hard' },
+  { normal: '日霜', undercover: '晚霜', diff: 'hard' },
+  { normal: '防晒', undercover: '隔离', diff: 'hard' },
+
+  
+  { normal: '婚礼', undercover: '葬礼', diff: 'hard' },
+  { normal: '爱情', undercover: '婚姻', diff: 'hard' },
+  { normal: '喜欢', undercover: '爱', diff: 'hard' },
+  { normal: '感动', undercover: '心动', diff: 'hard' },
+  { normal: '思念', undercover: '想念', diff: 'hard' },
+  { normal: '嫉妒', undercover: '羡慕', diff: 'hard' },
+  { normal: '孤独', undercover: '寂寞', diff: 'hard' },
+  { normal: '自信', undercover: '自负', diff: 'hard' },
+  { normal: '勇敢', undercover: '鲁莽', diff: 'hard' },
+  { normal: '坚持', undercover: '固执', diff: 'hard' },
+  { normal: '节俭', undercover: '吝啬', diff: 'hard' },
+  { normal: '聪明', undercover: '精明', diff: 'hard' },
+  { normal: '谦虚', undercover: '虚伪', diff: 'hard' },
+  { normal: '沉默', undercover: '冷漠', diff: 'hard' },
+  { normal: '单纯', undercover: '天真', diff: 'hard' },
+  { normal: '执着', undercover: '偏执', diff: 'hard' },
+  { normal: '梦想', undercover: '幻想', diff: 'hard' },
+  { normal: '承诺', undercover: '誓言', diff: 'hard' },
+  { normal: '尊严', undercover: '面子', diff: 'hard' },
+  { normal: '宽容', undercover: '纵容', diff: 'hard' },
+  { normal: '幽默', undercover: '讽刺', diff: 'hard' },
+  { normal: '吐槽', undercover: '抱怨', diff: 'hard' },
+  { normal: '撒娇', undercover: '卖萌', diff: 'hard' },
+  { normal: '秘密', undercover: '隐私', diff: 'hard' },
+  { normal: '缘分', undercover: '命运', diff: 'hard' },
+  { normal: '谎言', undercover: '借口', diff: 'hard' },
+
+  
+  { normal: '师傅', undercover: '师父', diff: 'hard' },
+  { normal: '侦探', undercover: '警察', diff: 'hard' },
+  { normal: '导演', undercover: '制片人', diff: 'hard' },
+  { normal: '护士', undercover: '护工', diff: 'hard' },
+  { normal: '黑客', undercover: '程序员', diff: 'hard' },
+  { normal: '快递员', undercover: '外卖员', diff: 'hard' },
+  { normal: '保安', undercover: '保镖', diff: 'hard' },
+  { normal: '硕士', undercover: '博士', diff: 'hard' },
+  { normal: '闺蜜', undercover: '好友', diff: 'hard' },
+];
+
+
+// ==================== 音效 & 历史 ====================
+const SoundFX = {
+  ctx: null,
+  init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+  play(f,d,t,v) {
+    this.init();
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=t||'sine'; o.frequency.value=f; g.gain.value=v||0.25;
+    g.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+d);
+    o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+d);
+  },
+  correct(){ this.play(523,.1,'sine',.2); setTimeout(()=>this.play(659,.1,'sine',.2),100); setTimeout(()=>this.play(784,.15,'sine',.25),200); },
+  skip(){ this.play(330,.15,'triangle',.15); setTimeout(()=>this.play(262,.2,'triangle',.1),150); },
+  warning(){ this.play(880,.08,'square',.12); },
+  start(){ this.play(262,.15,'sine',.15); setTimeout(()=>this.play(330,.15,'sine',.15),150); setTimeout(()=>this.play(392,.15,'sine',.15),300); setTimeout(()=>this.play(523,.2,'sine',.2),450); },
+  gameOver(){ this.play(784,.2,'sine',.15); setTimeout(()=>this.play(523,.2,'sine',.15),200); setTimeout(()=>this.play(392,.3,'sine',.2),400); },
+  cdTick(){ this.play(440,.06,'sine',.1); },
+  cdGo(){ this.play(880,.2,'sine',.25); },
+  vote(){ this.play(600,.1,'sine',.12); }
+};
+
+
+// ==================== 工具 ====================
+function shuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t;} return b; }
+function show(id){ document.getElementById(id).classList.remove('hidden'); }
+function hide(id){ document.getElementById(id).classList.add('hidden'); }
+function backToHall(){
+  // 关闭所有全屏页面
+  document.querySelectorAll('.page-full, .setup-page').forEach(el => {
+    el.classList.remove('active');
+    el.classList.add('hidden');
+  });
+  // 显示大厅
+  document.getElementById('hallPage').classList.remove('hidden');
+}
+function openGame(type){
+  backToHall();
+  if(type==='guess') show('guessSetup');
+  else if(type==='relay') show('relaySetup');
+  else if(type==='undercover') show('ucSetup');
+  else if(type==='turtle') show('turtleSetup');
+  else if(type==='tod') show('todSetup');
+  else if(type==='bomb') show('bombSetup');
+}
+
+
+let currentGameType='';
+function playAgain(){
+  backToHall();
+  openGame(currentGameType);
+}
+
+// ==================== 通用倒计时 ====================
+function runCountdown(cb){
+  const overlay=document.getElementById('cdOverlay');
+  const num=document.getElementById('cdNumber');
+  overlay.classList.add('active');
+  let n=3; num.textContent=n;
+  num.style.animation='none'; void num.offsetWidth; num.style.animation='cdAnim 1s ease-out';
+  SoundFX.cdTick();
+  const tick=()=>{
+    n--;
+    if(n>0){ num.textContent=n; num.style.animation='none'; void num.offsetWidth; num.style.animation='cdAnim 1s ease-out'; SoundFX.cdTick(); setTimeout(tick,1000); }
+    else if(n===0){ num.textContent='开始!'; num.style.animation='none'; void num.offsetWidth; num.style.animation='cdAnim 1s ease-out'; SoundFX.cdGo(); setTimeout(()=>{overlay.classList.remove('active');cb();},800); }
+  };
+  setTimeout(tick,1000);
+}
+
+// ==================== 词池构建 ====================
+function buildPool(selectedCats, difficulty, useCustom, customElId){
+  const pool=[];
+  if(useCustom){
+    const raw=document.getElementById(customElId).value;
+    raw.split(/[,，\n、；;]+/).map(s=>s.trim()).filter(s=>s).forEach(w=>pool.push({word:w,category:'自定义',diff:'custom'}));
+  }
+  selectedCats.forEach(key=>{
+    const cat=WORD_BANK[key];
+    const diffs=difficulty==='all'?['easy','medium','hard']:[difficulty];
+    diffs.forEach(d=>(cat.words[d]||[]).forEach(w=>pool.push({word:w,category:cat.emoji+' '+cat.name,diff:d})));
+  });
+  const seen=new Set();
+  return pool.filter(item=>{ if(seen.has(item.word))return false; seen.add(item.word); return true; });
+}
+
+// ==================== 你比划我猜 ====================
+const GS={
+  cats:['animals','actions','idioms','life','campus'],
+  diff:'all', time:90, rounds:15, mode:'solo',
+  custom:false, pool:[], queue:[], idx:0,
+  score:0, skip:0, correct:0, timer:null, timeLeft:90,
+  teamA:'队伍A', teamB:'队伍B', scoreA:0, scoreB:0, currentTeam:'A'
+};
+function initGuessSetup(){
+  const grid=document.getElementById('guessCatGrid');
+  grid.innerHTML='';
+  Object.entries(WORD_BANK).forEach(([k,c])=>{
+    const chip=document.createElement('div');
+    chip.className='category-chip'+(GS.cats.includes(k)?' active':'');
+    chip.dataset.cat=k;
+    chip.innerHTML=`<span class="emoji">${c.emoji}</span>${c.name}`;
+    chip.onclick=()=>{
+      const i=GS.cats.indexOf(k);
+      if(i>=0){if(GS.cats.length<=1)return;GS.cats.splice(i,1);chip.classList.remove('active');}
+      else{GS.cats.push(k);chip.classList.add('active');}
+    };
+    grid.appendChild(chip);
+  });
+  bindOptRow('guessDiffRow','diff',GS);
+  bindOptRow('guessTimeRow','time',GS);
+  bindOptRow('guessRoundRow','rounds',GS);
+  bindModeRow('guessModeRow',GS);
+  bindCustomToggle('guessCustomToggle','guessCustomSwitch','guessCustomWords',GS);
+}
+function bindOptRow(rowId,key,state){
+  document.querySelectorAll(`#${rowId} .opt-btn`).forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll(`#${rowId} .opt-btn`).forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const v=btn.dataset[key]; state[key]=key==='time'||key==='rounds'||key==='p'||key==='u'?parseInt(v):v;
+    };
+  });
+}
+function bindModeRow(rowId,state){
+  document.querySelectorAll(`#${rowId} .opt-btn`).forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll(`#${rowId} .opt-btn`).forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode=btn.dataset.mode;
+      const namesLabel=document.getElementById(rowId.replace('ModeRow','NamesLabel')||'teamNamesLabel');
+      const namesRow=document.getElementById(rowId.replace('ModeRow','NamesRow')||'teamNamesRow');
+      if(rowId==='guessModeRow'){ namesLabel=document.getElementById('teamNamesLabel'); namesRow=document.getElementById('teamNamesRow'); }
+      if(rowId==='relayModeRow'){ namesLabel=document.getElementById('relayTeamLabel'); namesRow=document.getElementById('relayTeamRow'); }
+      if(state.mode==='vs'){ namesLabel.classList.remove('hidden'); namesRow.classList.remove('hidden'); }
+      else{ namesLabel.classList.add('hidden'); namesRow.classList.add('hidden'); }
+    };
+  });
+}
+function bindCustomToggle(toggleId,switchId,textareaId,state){
+  document.getElementById(toggleId).onclick=()=>{
+    state.custom=!state.custom;
+    document.getElementById(switchId).classList.toggle('on',state.custom);
+    const ta=document.getElementById(textareaId);
+    if(state.custom){ta.classList.remove('hide');ta.classList.add('show');}
+    else{ta.classList.remove('show');ta.classList.add('hide');}
+  };
+}
+function guessStart(){
+  currentGameType='guess';
+  GS.teamA=document.getElementById('teamAName').value.trim()||'队伍A';
+  GS.teamB=document.getElementById('teamBName').value.trim()||'队伍B';
+  GS.pool=buildPool(GS.cats,GS.diff,GS.custom,'guessCustomWords');
+  if(GS.pool.length===0){alert('词库为空！');return;}
+  const count=Math.min(GS.rounds,GS.pool.length);
+  GS.queue=shuffle(GS.pool).slice(0,count);
+  GS.rounds=count; GS.idx=0; GS.score=0; GS.skip=0; GS.correct=0;
+  GS.scoreA=0; GS.scoreB=0; GS.currentTeam='A';
+  document.getElementById('guessTotalNum').textContent=count;
+  document.getElementById('guessScore').textContent='0';
+  if(GS.mode==='vs'){
+    show('guessVsBar');
+    document.getElementById('guessTeamAName').textContent=GS.teamA;
+    document.getElementById('guessTeamBName').textContent=GS.teamB;
+    document.getElementById('guessTeamAScore').textContent='0';
+    document.getElementById('guessTeamBScore').textContent='0';
+    updateVsIndicator();
+  } else hide('guessVsBar');
+  backToHall(); show('guessGame');
+  runCountdown(()=>guessNext());
+}
+function updateVsIndicator(){
+  document.getElementById('guessTeamAItem').classList.toggle('current',GS.currentTeam==='A');
+  document.getElementById('guessTeamBItem').classList.toggle('current',GS.currentTeam==='B');
+}
+function guessNext(){
+  if(GS.idx>=GS.queue.length){guessEnd();return;}
+  const cur=GS.queue[GS.idx];
+  document.getElementById('guessCurNum').textContent=GS.idx+1;
+  document.getElementById('guessWordTag').textContent=cur.category;
+  const wt=document.getElementById('guessWordText');
+  wt.textContent=cur.word;
+  wt.classList.remove('anim-correct','anim-skip');
+  const dm={easy:'简单',medium:'中等',hard:'困难',custom:'自定义'};
+  document.getElementById('guessWordHint').textContent='难度：'+(dm[cur.diff]||'')+' · 不要说话，只用动作！';
+  GS.timeLeft=GS.time;
+  updateTimerRing('guessRingProgress','guessRingText',GS.timeLeft,GS.time);
+  // warning handled by updateTimerRing
+  clearInterval(GS.timer);
+  GS.timer=setInterval(()=>{
+    GS.timeLeft--;
+    updateTimerRing('guessRingProgress','guessRingText',GS.timeLeft,GS.time);
+    if(GS.timeLeft<=10){SoundFX.warning();}
+    if(GS.timeLeft<=0){clearInterval(GS.timer);guessAnswer('timeout');}
+  },1000);
+}
+function guessAnswer(type){
+  clearInterval(GS.timer);
+  const wt=document.getElementById('guessWordText');
+  if(type==='correct'){
+    GS.correct++; GS.score+=10;
+    wt.classList.add('anim-correct'); SoundFX.correct();
+    if(GS.mode==='vs'){
+      if(GS.currentTeam==='A') GS.scoreA+=10;
+      else GS.scoreB+=10;
+      GS.currentTeam=GS.currentTeam==='A'?'B':'A';
+      document.getElementById('guessTeamAScore').textContent=GS.scoreA;
+      document.getElementById('guessTeamBScore').textContent=GS.scoreB;
+      updateVsIndicator();
+    }
+  } else {
+    GS.skip++;
+    wt.classList.add('anim-skip'); SoundFX.skip();
+  }
+  document.getElementById('guessScore').textContent=GS.score;
+  GS.idx++;
+  setTimeout(()=>guessNext(),400);
+}
+function guessEnd(){
+  clearInterval(GS.timer);
+  SoundFX.gameOver();
+  showResult('guess',GS);
+}
+
+// ==================== 猜词接力 ====================
+const RS={
+  cats:['animals','actions','idioms','life','campus'],
+  diff:'all', time:45, rounds:5, players:3, mode:'solo',
+  custom:false, pool:[], queue:[], idx:0, curRound:0, curPlayer:0,
+  score:0, skip:0, correct:0, timer:null, timeLeft:45,
+  teamA:'队伍A', teamB:'队伍B', scoreA:0, scoreB:0, currentTeam:'A'
+};
+function initRelaySetup(){
+  const grid=document.getElementById('relayCatGrid');
+  grid.innerHTML='';
+  Object.entries(WORD_BANK).forEach(([k,c])=>{
+    const chip=document.createElement('div');
+    chip.className='category-chip'+(RS.cats.includes(k)?' active':'');
+    chip.dataset.cat=k;
+    chip.innerHTML=`<span class="emoji">${c.emoji}</span>${c.name}`;
+    chip.onclick=()=>{
+      const i=RS.cats.indexOf(k);
+      if(i>=0){if(RS.cats.length<=1)return;RS.cats.splice(i,1);chip.classList.remove('active');}
+      else{RS.cats.push(k);chip.classList.add('active');}
+    };
+    grid.appendChild(chip);
+  });
+  bindOptRow('relayDiffRow','diff',RS);
+  bindOptRow('relayPlayersRow','players',RS);
+  bindOptRow('relayTimeRow','time',RS);
+  bindOptRow('relayRoundRow','rounds',RS);
+  bindModeRow('relayModeRow',RS);
+  bindCustomToggle('relayCustomToggle','relayCustomSwitch','relayCustomWords',RS);
+}
+function relayStart(){
+  currentGameType='relay';
+  RS.teamA=document.getElementById('relayTeamA').value.trim()||'队伍A';
+  RS.teamB=document.getElementById('relayTeamB').value.trim()||'队伍B';
+  RS.pool=buildPool(RS.cats,RS.diff,RS.custom,'relayCustomWords');
+  if(RS.pool.length===0){alert('词库为空！');return;}
+  const needed=RS.rounds*RS.players;
+  const count=Math.min(needed,RS.pool.length);
+  RS.queue=shuffle(RS.pool).slice(0,count);
+  RS.idx=0; RS.curRound=1; RS.curPlayer=1;
+  RS.score=0; RS.skip=0; RS.correct=0;
+  RS.scoreA=0; RS.scoreB=0; RS.currentTeam='A';
+  document.getElementById('relayTotalRound').textContent=RS.rounds;
+  document.getElementById('relayTotalPlayers').textContent=RS.players;
+  document.getElementById('relayScore').textContent='0';
+  if(RS.mode==='vs'){
+    show('relayVsBar');
+    document.getElementById('relayTeamALabel').textContent=RS.teamA;
+    document.getElementById('relayTeamBLabel').textContent=RS.teamB;
+    document.getElementById('relayTeamAScore').textContent='0';
+    document.getElementById('relayTeamBScore').textContent='0';
+    updateRelayVsIndicator();
+  } else hide('relayVsBar');
+  backToHall(); show('relayGame');
+  runCountdown(()=>relayNext());
+}
+function updateRelayVsIndicator(){
+  document.getElementById('relayTeamAItem').classList.toggle('current',RS.currentTeam==='A');
+  document.getElementById('relayTeamBItem').classList.toggle('current',RS.currentTeam==='B');
+}
+function relayNext(){
+  if(RS.idx>=RS.queue.length){relayEnd();return;}
+  const cur=RS.queue[RS.idx];
+  document.getElementById('relayCurRound').textContent=RS.curRound;
+  document.getElementById('relayCurPlayer').textContent=RS.curPlayer;
+  document.getElementById('relayWordTag').textContent=cur.category;
+  const wt=document.getElementById('relayWordText');
+  wt.textContent=cur.word;
+  wt.classList.remove('anim-correct','anim-skip');
+  const dm={easy:'简单',medium:'中等',hard:'困难',custom:'自定义'};
+  document.getElementById('relayWordHint').textContent='难度：'+(dm[cur.diff]||'')+' · 猜对后换下一个人比划！';
+  RS.timeLeft=RS.time;
+  updateTimerRing('relayRingProgress','relayRingText',RS.timeLeft,RS.time);
+  // warning handled by updateTimerRing
+  clearInterval(RS.timer);
+  RS.timer=setInterval(()=>{
+    RS.timeLeft--;
+    updateTimerRing('relayRingProgress','relayRingText',RS.timeLeft,RS.time);
+    if(RS.timeLeft<=10){SoundFX.warning();}
+    if(RS.timeLeft<=0){clearInterval(RS.timer);relayAnswer('timeout');}
+  },1000);
+}
+function relayAnswer(type){
+  clearInterval(RS.timer);
+  const wt=document.getElementById('relayWordText');
+  if(type==='correct'){
+    RS.correct++; RS.score+=10;
+    wt.classList.add('anim-correct'); SoundFX.correct();
+    if(RS.mode==='vs'){
+      if(RS.currentTeam==='A') RS.scoreA+=10;
+      else RS.scoreB+=10;
+      // 对战模式：换队不换人（同队内接力）
+    }
+    RS.curPlayer++;
+    if(RS.curPlayer>RS.players){ RS.curPlayer=1; RS.curRound++;
+      if(RS.mode==='vs'){ RS.currentTeam=RS.currentTeam==='A'?'B':'A'; updateRelayVsIndicator(); }
+    }
+  } else {
+    RS.skip++;
+    wt.classList.add('anim-skip'); SoundFX.skip();
+    // 跳过：换词但不换人（同一人继续比划下一个词）
+  }
+  document.getElementById('relayScore').textContent=RS.score;
+  if(RS.mode==='vs'){
+    document.getElementById('relayTeamAScore').textContent=RS.scoreA;
+    document.getElementById('relayTeamBScore').textContent=RS.scoreB;
+  }
+  RS.idx++;
+  setTimeout(()=>relayNext(),400);
+}
+function relayEnd(){
+  clearInterval(RS.timer);
+  SoundFX.gameOver();
+  showResult('relay',RS);
+}
+
+// ==================== 谁是卧底 ====================
+const UC={
+  players:5, undercoverCount:1, hasBlank:false, diff:'all',
+  pair:null, roles:[], eliminated:[], round:1, peekIdx:0,
+  votes:{}
+};
+function initUCSetup(){
+  bindOptRow('ucPlayersRow','players',UC);
+  bindOptRow('ucUndercoverRow','undercoverCount',UC);
+  document.querySelectorAll('#ucBlankRow .opt-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('#ucBlankRow .opt-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      UC.hasBlank=btn.dataset.b==='yes';
+    };
+  });
+  bindOptRow('ucDiffRow','diff',UC);
+}
+function ucStart(){
+  currentGameType='undercover';
+  // 选词对
+  const pairs=UNDERCOVER_PAIRS.filter(p=>UC.diff==='all'||p.diff===UC.diff);
+  if(pairs.length===0){alert('没有可用的词对！');return;}
+  UC.pair=shuffle(pairs)[0];
+  // 分配角色
+  const total=UC.players;
+  const ucCount=UC.undercoverCount;
+  const blankCount=UC.hasBlank?1:0;
+  const normalCount=total-ucCount-blankCount;
+  if(normalCount<1){alert('设置不合理，普通玩家太少！');return;}
+  const roleList=[];
+  for(let i=0;i<normalCount;i++) roleList.push('normal');
+  for(let i=0;i<ucCount;i++) roleList.push('undercover');
+  for(let i=0;i<blankCount;i++) roleList.push('blank');
+  UC.roles=shuffle(roleList);
+  UC.eliminated=[]; UC.round=1; UC.peekIdx=0; UC.votes={};
+  // 查词阶段
+  backToHall(); show('ucPeek');
+  ucShowPeek();
+}
+function ucShowPeek(){
+  const idx=UC.peekIdx;
+  const role=UC.roles[idx];
+  document.getElementById('ucPeekPlayer').textContent=(idx+1)+'号玩家';
+  let word='???';
+  if(role==='normal') word=UC.pair.normal;
+  else if(role==='undercover') word=UC.pair.undercover;
+  else word='（白板 - 你没有词语）';
+  document.getElementById('ucPeekWord').textContent=word;
+}
+function ucNextPeek(){
+  UC.peekIdx++;
+  if(UC.peekIdx<UC.players) ucShowPeek();
+  else {
+    hide('ucPeek'); show('ucDiscuss');
+    ucShowDiscuss();
+  }
+}
+function ucShowDiscuss(){
+  document.getElementById('ucRoundNum').textContent=UC.round;
+  const grid=document.getElementById('ucPlayerGrid');
+  grid.innerHTML='';
+  for(let i=0;i<UC.players;i++){
+    const btn=document.createElement('div');
+    btn.className='uc-player-btn';
+    if(UC.eliminated.includes(i)) btn.classList.add('eliminated');
+    btn.textContent=(i+1)+'号';
+    grid.appendChild(btn);
+  }
+}
+function ucGoVote(){
+  hide('ucDiscuss'); show('ucVote');
+  const grid=document.getElementById('ucVoteGrid');
+  grid.innerHTML='';
+  for(let i=0;i<UC.players;i++){
+    if(UC.eliminated.includes(i)) continue;
+    const btn=document.createElement('div');
+    btn.className='uc-player-btn';
+    btn.textContent=(i+1)+'号';
+    btn.onclick=()=>{
+      SoundFX.vote();
+      document.querySelectorAll('#ucVoteGrid .uc-player-btn').forEach(b=>b.classList.remove('voted'));
+      btn.classList.add('voted');
+    };
+    grid.appendChild(btn);
+  }
+}
+function ucConfirmVote(){
+  const voted=document.querySelector('#ucVoteGrid .uc-player-btn.voted');
+  if(!voted){alert('请先投票！');return;}
+  const elimIdx=parseInt(voted.textContent)-1;
+  UC.eliminated.push(elimIdx);
+  // 检查游戏是否结束
+  const remaining=UC.players-UC.eliminated.length;
+  const ucRemaining=UC.eliminated.filter(i=>UC.roles[i]!=='undercover').length;
+  const normalRemaining=remaining-UC.roles.filter((r,i)=>r==='undercover'&&!UC.eliminated.includes(i)).length-UC.roles.filter((r,i)=>r==='blank'&&!UC.eliminated.includes(i)).length;
+  // 简化判断：卧底全部淘汰=普通赢，卧底数>=普通数=卧底赢
+  const ucAlive=UC.roles.map((r,i)=>r==='undercover'&&!UC.eliminated.includes(i)?1:0).reduce((a,b)=>a+b,0);
+  const normalAlive=UC.roles.map((r,i)=>r==='normal'&&!UC.eliminated.includes(i)?1:0).reduce((a,b)=>a+b,0);
+  if(ucAlive===0){
+    // 普通赢
+    ucRevealResult('normal');
+  } else if(ucAlive>=normalAlive){
+    // 卧底赢
+    ucRevealResult('undercover');
+  } else {
+    // 继续
+    UC.round++;
+    hide('ucVote'); show('ucDiscuss');
+    ucShowDiscuss();
+  }
+}
+function ucRevealResult(winner){
+  hide('ucVote'); show('ucReveal');
+  const emoji=document.getElementById('ucRevealEmoji');
+  const title=document.getElementById('ucRevealTitle');
+  const sub=document.getElementById('ucRevealSub');
+  if(winner==='normal'){
+    emoji.textContent='🎉'; title.textContent='普通玩家胜利！';
+    sub.textContent='卧底已被全部找出！词对：'+UC.pair.normal+' vs '+UC.pair.undercover;
+  } else {
+    emoji.textContent='🕵️'; title.textContent='卧底胜利！';
+    sub.textContent='卧底成功隐藏身份！词对：'+UC.pair.normal+' vs '+UC.pair.undercover;
+  }
+  const list=document.getElementById('ucRevealList');
+  list.innerHTML='';
+  for(let i=0;i<UC.players;i++){
+    const role=UC.roles[i];
+    const cls=role==='normal'?'normal-word':role==='undercover'?'undercover-word':'blank-word';
+    const word=role==='normal'?UC.pair.normal:role==='undercover'?UC.pair.undercover:'白板';
+    const status=UC.eliminated.includes(i)?'（已淘汰）':'';
+    list.innerHTML+=`<div class="uc-reveal-item ${cls}">${i+1}号: ${word} ${status}</div>`;
+  }
+}
+
+// ==================== 结算页 ====================
+function showResult(gameType, state){
+  const total=state.correct+state.skip;
+  const rate=total>0?Math.round(state.correct/total*100):0;
+  document.getElementById('resScore').textContent=state.score;
+  document.getElementById('resCorrect').textContent=state.correct;
+  document.getElementById('resSkip').textContent=state.skip;
+  document.getElementById('resRate').textContent=rate+'%';
+  if(state.mode==='vs'){
+    show('resVs');
+    document.getElementById('resVsAName').textContent=state.teamA;
+    document.getElementById('resVsBName').textContent=state.teamB;
+    document.getElementById('resVsAScore').textContent=state.scoreA;
+    document.getElementById('resVsBScore').textContent=state.scoreB;
+    const winner=state.scoreA>=state.scoreB?'A':'B';
+    document.getElementById('resVsA').classList.toggle('winner',winner==='A');
+    document.getElementById('resVsA').classList.toggle('loser',winner!=='A');
+    document.getElementById('resVsB').classList.toggle('winner',winner==='B');
+    document.getElementById('resVsB').classList.toggle('loser',winner!=='B');
+    document.getElementById('resEmoji').textContent=winner==='A'?'🏆':'🏆';
+    document.getElementById('resTitle').textContent=winner==='A'?state.teamA+' 获胜！':state.teamB+' 获胜！';
+    document.getElementById('resSub').textContent=`${state.teamA} ${state.scoreA}分 vs ${state.teamB} ${state.scoreB}分`;
+  } else {
+    hide('resVs');
+    const tl=state.teamA||'';
+    if(rate>=80){document.getElementById('resEmoji').textContent='🏆';document.getElementById('resTitle').textContent='默契王者！';document.getElementById('resSub').textContent=tl?'「'+tl+'」 心有灵犀！':'表现精彩！';}
+    else if(rate>=60){document.getElementById('resEmoji').textContent='🎉';document.getElementById('resTitle').textContent='配合很棒！';document.getElementById('resSub').textContent=tl?'「'+tl+'」 默契不错！':'再接再厉！';}
+    else if(rate>=40){document.getElementById('resEmoji').textContent='💪';document.getElementById('resTitle').textContent='继续加油！';document.getElementById('resSub').textContent='多磨合一下哦～';}
+    else{document.getElementById('resEmoji').textContent='😅';document.getElementById('resTitle').textContent='友谊第一！';document.getElementById('resSub').textContent='多练习会更好！';}
+  }
+  backToHall(); show('resultPage'); if(rate>=60) fireConfetti();
+}
+
+
+
+// ==================== 深色模式 ====================
+function toggleDarkMode(){
+  document.body.classList.toggle('dark-mode');
+  const btn=document.getElementById('darkToggle');
+  btn.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';
+  localStorage.setItem('darkMode',document.body.classList.contains('dark-mode'));
+}
+// 恢复深色模式偏好
+if(localStorage.getItem('darkMode')==='true'){
+  document.body.classList.add('dark-mode');
+  document.getElementById('darkToggle').textContent='☀️';
+}
+
+// ==================== 涟漪效果 ==================== */
+document.addEventListener('click',function(e){
+  const btn=e.target.closest('.action-btn,.start-btn,.opt-btn,.back-btn');
+  if(!btn)return;
+  const rect=btn.getBoundingClientRect();
+  const ripple=document.createElement('span');
+  ripple.className='ripple';
+  const size=Math.max(rect.width,rect.height);
+  ripple.style.width=ripple.style.height=size+'px';
+  ripple.style.left=(e.clientX-rect.left-size/2)+'px';
+  ripple.style.top=(e.clientY-rect.top-size/2)+'px';
+  btn.appendChild(ripple);
+  setTimeout(()=>ripple.remove(),600);
+});
+
+// ==================== 环形进度条更新 ==================== */
+function updateTimerRing(ringProgressId, ringTextId, timeLeft, totalTime){
+  const circumference=163.36;
+  const progress=timeLeft/totalTime;
+  const offset=circumference*(1-progress);
+  const rp=document.getElementById(ringProgressId);
+  const rt=document.getElementById(ringTextId);
+  if(rp){
+    rp.style.strokeDashoffset=offset;
+    if(timeLeft<=10){rp.classList.add('warning');rt.classList.add('warning');}
+    else{rp.classList.remove('warning');rt.classList.remove('warning');}
+  }
+  if(rt)rt.textContent=timeLeft;
+}
+
+// ==================== 粒子庆祝 ==================== */
+function fireConfetti(){
+  const container=document.getElementById('confettiContainer');
+  container.innerHTML='';
+  const colors=['#6c5ce7','#fd79a8','#00b894','#fdcb6e','#e17055','#0984e3','#00cec9','#a29bfe'];
+  for(let i=0;i<60;i++){
+    const piece=document.createElement('div');
+    piece.className='confetti-piece';
+    piece.style.left=Math.random()*100+'%';
+    piece.style.animationDelay=Math.random()*2+'s';
+    piece.style.animationDuration=(2+Math.random()*2)+'s';
+    piece.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.width=(6+Math.random()*8)+'px';
+    piece.style.height=(6+Math.random()*8)+'px';
+    container.appendChild(piece);
+  }
+  setTimeout(()=>container.innerHTML='',5000);
+}
+
+// ==================== 海龟汤题库 ====================
+const TURTLE_SOUPS = [
+  // === 经典 ===
+  { category:'classic', diff:'easy',
+    soup:'一个男人走进一家酒吧，向酒保要了一杯水。酒保突然拿出一把枪指着他。男人说了声"谢谢"就离开了。',
+    answer:'男人一直打嗝，想要一杯水来止嗝。酒保看出来了，用枪吓他一跳，打嗝就好了，所以男人感谢他。' },
+  { category:'classic', diff:'easy',
+    soup:'一个女孩参加母亲的葬礼，遇到了一个从未见过的男人并一见钟情。几天后，她杀了自己的姐姐。为什么？',
+    answer:'她希望再次举办葬礼，这样那个男人可能会再次出现。这是一个经典的心理测试题，用来测试反社会人格倾向。' },
+  { category:'classic', diff:'medium',
+    soup:'一个人住在10楼。每天早上他坐电梯到1楼去上班。晚上回来，如果电梯里有其他人，他就坐到10楼；如果只有他自己，他就坐到7楼，然后走3层楼梯上去。',
+    answer:'这个人是个侏儒/矮个子。他够不到10楼的按钮，最高只能按到7楼。如果电梯里有其他人，可以请别人帮忙按10楼。' },
+  { category:'classic', diff:'medium',
+    soup:'一对双胞胎姐妹，姐姐出生在妹妹之前，但妹妹比姐姐大一天。这怎么可能？',
+    answer:'姐姐在3月1日晚上23:50出生，妹妹在3月2日凌晨00:10出生。但3月2日是妹妹的生日，从生日角度来说妹妹"比姐姐大一天"。实际上她们是在午夜前后出生的双胞胎。' },
+  { category:'classic', diff:'hard',
+    soup:'一个人在沙漠里全身赤裸地死了，手里握着半根火柴。周围没有其他人的脚印。',
+    answer:'他和朋友们乘坐热气球飞越沙漠，热气球出了故障开始下降。大家扔掉了所有行李和衣服还是太重，最后决定抽签——谁抽到半根火柴就跳下去减轻重量。他抽中了。' },
+  { category:'classic', diff:'hard',
+    soup:'一个女人的丈夫突然去世了。她去医院确认遗体后，在回家路上经过一家餐厅点了海龟汤。喝了一口后她自杀了。',
+    answer:'她曾和丈夫一起遭遇海难，漂流到一个荒岛上。同行的幸存者给她喝了一种"汤"说是海龟汤，靠着它她活了下来。但喝了餐厅里真正的海龟汤后，她发现味道完全不同，意识到当年喝的是她丈夫的肉，无法接受而自杀。这就是"海龟汤"游戏名字的由来。' },
+  { category:'classic', diff:'easy',
+    soup:'一个小孩每天都把家里的钟表拨快5分钟。父母发现了但没有阻止他。为什么？',
+    answer:'小孩每天上学都迟到，把钟拨快5分钟是为了让自己不迟到。父母理解他的用意所以没有阻止。' },
+  { category:'classic', diff:'medium',
+    soup:'一个人每天都从自家窗户往外看，有一天他突然尖叫起来。为什么？',
+    answer:'他住在一栋高楼的顶层，有一天发现对面楼里有个人正在安装望远镜对着他家的方向，他意识到自己一直被偷窥。' },
+  { category:'classic', diff:'easy',
+    soup:'小明买了两个相同尺寸的蛋糕，一个重1斤，一个重2斤。为什么？',
+    answer:'其中一个蛋糕是冰淇淋蛋糕，含水量更高所以更重。' },
+  { category:'classic', diff:'hard',
+    soup:'一个女人每天都会在自己的花园里种下一朵花。有一天她停止了种花，然后她就死了。为什么？',
+    answer:'她是一个被判死刑的犯人，狱方规定只要她每天种花就可以活着。有一天花园满了，没有地方再种花，所以她被执行了死刑。' },
+
+  // === 悬疑 ===
+  { category:'horror', diff:'easy',
+    soup:'一个男人半夜醒来，看了一眼窗外，然后极度恐惧地跳楼自杀了。为什么？',
+    answer:'他住在灯塔里，半夜醒来发现窗外一片漆黑——这意味着灯塔的灯灭了。他身为灯塔看守人，灯塔熄灯意味着会有船只迷路触礁，他无法承受这个责任而自杀。' },
+  { category:'horror', diff:'medium',
+    soup:'一个人每天在日记里写"隔壁很吵"。有一天他写了"隔壁终于安静了"，然后报警了。',
+    answer:'隔壁住着一位独居老人，每天制造的声响是老人正常生活的声音。突然安静意味着老人可能出事了，所以他报警。发现老人确实在家中去世了。' },
+  { category:'horror', diff:'hard',
+    soup:'一个女人收到了一束鲜花，她看了看花，然后打电话给警察说"他找到我了"。',
+    answer:'这个女人是证人保护计划中的证人，被一个犯罪分子追踪。那个犯罪分子有个习惯——每次动手前都会送花给目标。她一看到花就知道是那个人找到她了。' },
+  { category:'horror', diff:'medium',
+    soup:'一对夫妻搬进新家后，每天晚上都能听到楼上传来拖重物的声音。他们上楼查看时，楼上却没有人住。',
+    answer:'楼上确实没有人住。拖重物的声音来自隔壁，因为房屋结构的问题，声音传导听起来像是从楼上传来的。隔壁的人在 nightly 拖运某些东西——后来发现是一起杀人分尸案。' },
+  { category:'horror', diff:'easy',
+    soup:'一个人照镜子时突然发现自己背后有一个人在微笑。但他独自一人在家。',
+    answer:'那面镜子是双面镜，另一边有人正在偷窥。双面镜在某些角度可以看到对面，"背后的人"其实是镜子另一侧的人。' },
+  { category:'horror', diff:'hard',
+    soup:'一个盲人去朋友家做客，朋友给他倒了一杯茶。盲人喝了一口后说："你家里还有别人对吧？"朋友否认了。但盲人是对的。',
+    answer:'盲人虽然看不见，但他的听觉非常灵敏。他听到杯子和茶壶的声音方向有微妙差异，说明倒茶的人站在一个不太自然的位置——实际上有人在朋友身后用枪逼着他招待盲人。' },
+  { category:'horror', diff:'medium',
+    soup:'一个小女孩每天放学都会经过一栋房子，房子的主人总会站在窗口向她挥手。有一天，小女孩再也没有从那条路走过。',
+    answer:'房子主人其实是一个绑架犯，他每天在窗口观察孩子。小女孩发现房子主人挥手时嘴巴在说话但听不到声音——他在用口型说"过来"。小女孩察觉到危险后换路走了。' },
+  { category:'horror', diff:'easy',
+    soup:'一个人在旅馆房间里发现了一本日记，翻开一看，最后一页写着"如果你在读这段话，快跑"。',
+    answer:'日记是一个被囚禁的人写的，他被关在这个房间的某个暗格里。写日记是为了警告未来的住客。如果你读到了，说明你就在这个房间里，而囚禁者可能还在。' },
+
+  // === 日常 ===
+  { category:'daily', diff:'easy',
+    soup:'一个人把手机调到飞行模式，然后开心地笑了。为什么？',
+    answer:'他刚结束一段让人疲惫的感情，前男友/女友一直打电话骚扰他。调到飞行模式意味着再也收不到对方的联系，他感到自由和解脱。' },
+  { category:'daily', diff:'easy',
+    soup:'一个人去超市买了一个西瓜，回家切开后很失望。第二天他又去买了同一个西瓜，这次切开后很开心。为什么？',
+    answer:'第一次买的是生西瓜，他拿回去退换了。超市同意换一个，第二次换到了一个熟的好西瓜。' },
+  { category:'daily', diff:'medium',
+    soup:'一个学生考试得了0分，老师却表扬了他。为什么？',
+    answer:'这是一次诚实度测试，老师说"这些题目没有正确答案，看看你们能坚持写多久"。只有这个学生诚实地交了白卷，其他人都在瞎编答案。' },
+  { category:'daily', diff:'easy',
+    soup:'一个人站在雨中没有伞，但他的头发一点都没湿。为什么？',
+    answer:'他是光头，没有头发可以湿。' },
+  { category:'daily', diff:'medium',
+    soup:'一个人的闹钟每天早上6点响，但今天6点闹钟响了，他却一点都不意外。然而昨天6点闹钟也响了，他非常意外。为什么？',
+    answer:'他昨天因为熬夜太晚，以为闹钟还没到6点，结果闹钟响了才发现已经6点了。今天他正常作息，6点醒来等闹钟响，所以不意外。' },
+  { category:'daily', diff:'easy',
+    soup:'一个人在图书馆里，翻遍所有书架都找不到想要的书。图书管理员说："那本书就在你看过的书架上。"',
+    answer:'他要找的书是一本很薄的小册子，夹在两本大书之间，他翻找时没注意到。' },
+  { category:'daily', diff:'medium',
+    soup:'一个人打开冰箱，看了看，又关上了。过了一会儿又打开看了看，又关上了。第三次打开，他终于拿出了东西。为什么？',
+    answer:'第一次打开时灯坏了看不见，第二次换了灯泡，第三次才看清拿东西。更简单的解释：前两次想找的东西都不在，第三次终于看到了要找的。' },
+  { category:'daily', diff:'hard',
+    soup:'一个人每天早上都会收到一条匿名短信，内容只有一个数字。今天他收到的是"0"，他立刻报了警。',
+    answer:'他参与了一个证人保护计划，每天会收到一个数字表示安全等级。数字从7到1递减，0意味着"极度危险——立即转移"。' },
+
+  // === 脑洞 ===
+  { category:'brain', diff:'easy',
+    soup:'一个人走进电梯，按了8楼，电梯到了8楼门开了，但他没有出去。然后电梯下去了。',
+    answer:'他是电梯维修工，按8楼是为了测试电梯是否能到达8楼。测试完成后他需要坐电梯下去继续检修。' },
+  { category:'brain', diff:'medium',
+    soup:'一个人的手机显示有100条未读消息，但他只看了1条就把所有消息都标记为已读。为什么？',
+    answer:'那100条消息都来自同一个群聊。他看了第1条就知道这个群聊的内容与他无关，于是直接把整个群聊标记为已读。' },
+  { category:'brain', diff:'hard',
+    soup:'一个人画了一幅画，所有人都说画得不像，但他坚持这就是原样。最后专家证明他是对的。',
+    answer:'他画的是一个镜像。所有人看画时以为是正常视角，觉得不像。但把画对着镜子看，就和原物一模一样了——他画的是镜子里的影像。' },
+  { category:'brain', diff:'easy',
+    soup:'一个人在超市里站在原地不动，旁边的顾客纷纷避开他走。他既没有异味，也没有穿奇装异服。',
+    answer:'他是超市的人形模特/牌子的扮演者，扮演"暂停"的样子作为超市活动的一部分。顾客避开是因为以为他是工作人员在做展示。' },
+  { category:'brain', diff:'medium',
+    soup:'一个房间里有两扇门，一扇通向自由，一扇通向死亡。门前各有一个守卫，一个永远说真话，一个永远说假话。你只能问一个人一个问题。',
+    answer:'经典逻辑谜题。你应该问任意一个守卫："如果我问另一个守卫哪扇门通向自由，他会指哪扇？"然后走他指的相反的那扇门。因为无论你问的是谁，答案都会指向死亡之门。' },
+  { category:'brain', diff:'hard',
+    soup:'一个程序员写了一个程序，这个程序运行了24小时后才输出结果。但结果只是一个字："是"。为什么？',
+    answer:'这个程序是在验证一个数学猜想。经过24小时的穷举计算，终于找到了一个反例或者完成了证明。输出"是"代表猜想成立。' },
+  { category:'brain', diff:'medium',
+    soup:'一个人在海边捡到了一个瓶子，里面有一张纸条写着"救命"。他看完后把纸条放回瓶子里扔进了海里。',
+    answer:'纸条是他自己多年前写的。当年他漂流到荒岛上，把求救信装进瓶子扔进海里。多年后他获救了，故地重游时在海边捡到了自己当年扔出的瓶子。他把纸条放回去，是想让这个"故事"继续漂流。' },
+  { category:'brain', diff:'easy',
+    soup:'一个人的身份证上写着他的生日是2月29日，但他每年都过生日。为什么？',
+    answer:'他不是4年才过一次生日。虽然身份证上是2月29日，但每年他都会在2月28日或3月1日庆祝生日。法律规定非闰年时2月29日出生的人可以在2月28日或3月1日行使相关权利。' },
+  { category:'brain', diff:'hard',
+    soup:'一座城市突然所有的钟都停在了3:45。但没有人去修钟，也没有人觉得奇怪。',
+    answer:'这是一座博物馆里的复古城市展区，所有的钟都是展品，停在3:45是为了还原某个历史时刻的场景。游客和工作人员都知道这是布景，所以不觉得奇怪。' },
+  { category:'brain', diff:'medium',
+    soup:'一个人打开家里的灯，发现家里黑了。关掉灯后，家里反而亮了。',
+    answer:'外面是白天，家里有大窗户。打开灯后发生了短路跳闸，窗户的电动遮光帘因为断电自动关闭了（设计如此，断电时安全关闭）。关灯恢复供电后，电动帘重新打开，自然光又照进来了。' },
+  { category:'horror', diff:'easy',
+    soup:'一个人乘坐电梯，电梯在5楼停了一下，门开了但外面没有人。他吓得跑出了电梯。',
+    answer:'他是大楼的保安，知道5楼那个区域已经封闭装修，不应该有人按电梯。电梯在5楼停说明有人在5楼按了电梯按钮，但那个区域不应该有人。' },
+  { category:'daily', diff:'medium',
+    soup:'一个人去咖啡店点了一杯咖啡，服务员说"我们不卖咖啡"。他开心地说"太好了"。',
+    answer:'他其实不想要咖啡，他是来借厕所的。如果点咖啡就需要花钱，但服务员说不卖咖啡后，他就可以直接问"那能借用洗手间吗"而不用消费。' },
+  { category:'classic', diff:'medium',
+    soup:'一列火车即将撞上5个人。你站在天桥上，身边有一个陌生人。把陌生人推下去可以拦住火车救5个人。你应该推吗？',
+    answer:'这是经典的"电车难题"哲学思考题。没有标准答案——功利主义认为应该推（5>1），义务论认为不应该推（主动杀人是不对的）。这道题的价值在于思考过程而非答案。' },
+  { category:'horror', diff:'medium',
+    soup:'一个人在家看电视，电视突然自己换台了。他检查了遥控器，遥控器放在桌上没有人碰。',
+    answer:'他邻居的遥控器和他是同一型号，邻居在自己家换台时信号穿透了墙壁，控制了他的电视。但更恐怖的解释是：有人在窗外用万能遥控器操纵他家的电视。' },
+  { category:'brain', diff:'easy',
+    soup:'一个游泳冠军在只有1米深的泳池里淹死了。为什么？',
+    answer:'他是在跳水时头部撞击池底导致昏迷，然后在浅水中溺水。1米深的泳池对于跳水来说太浅了。' },
+  { category:'daily', diff:'hard',
+    soup:'一个人每次出门都会在门上贴一张便利贴，回来后撕掉。邻居以为他健忘，其实他什么都记得。',
+    answer:'他独居，贴便利贴是为了判断他不在家时有没有人进过他的房间。如果回来时便利贴还在原位说明没人进过，如果便利贴被动过或不在了说明有人来过。' },
+  { category:'classic', diff:'easy',
+    soup:'一间屋子里有一盏灯，门外有3个开关，只有一个开关控制那盏灯。你只能进屋一次，怎么判断哪个开关控制灯？',
+    answer:'先打开1号开关等10分钟，然后关掉1号、打开2号开关，进屋。如果灯亮着→2号控制；如果灯灭但灯泡是热的→1号控制；如果灯灭且灯泡是冷的→3号控制。' },
+  { category:'horror', diff:'hard',
+    soup:'一个人的手机每天凌晨3点都会收到自己发给自己的一条消息，内容是"还在"。有一天消息变成了"不在了"，第二天他消失了。',
+    answer:'这个人有一个定时发送功能，每天凌晨3点自动发"还在"给自己，是他自己设置的——用来确认自己还活着（他有梦游症，怕自己在梦游时出事）。一天消息变了说明有别人拿到了他的手机发了消息，或者他梦游时改了内容。第二天他梦游时走出了家门再也没有回来。' },
+  { category:'brain', diff:'medium',
+    soup:'一个人走在路上看到一块告示牌写着"此路不通"。他继续往前走了。为什么？',
+    answer:'告示牌是放在路边的，但它是朝向另一个方向立的——它是给反方向来的人看的。他走的方向其实是通的。' },
+  { category:'daily', diff:'easy',
+    soup:'一个人把伞放在门口就出门了。天下雨了他也不用伞。为什么？',
+    answer:'他出门时天没下雨所以把伞放在门口。后来下雨了他也不需要伞，因为他要去的地方有雨棚/他在车里/他的目的地在室内。' },
+  { category:'classic', diff:'medium',
+    soup:'三个箱子分别标着"苹果""橘子""苹果和橘子"，但所有标签都是错的。你只能从一个箱子里取出一个水果，如何给所有箱子贴上正确标签？',
+    answer:'从标着"苹果和橘子"的箱子里取一个水果。因为标签都是错的，这个箱子一定只有一种水果。如果取出苹果，则这个箱子是"苹果"；标着"橘子"的箱子不能是橘子（标签错），也不能是苹果（已确定），所以是"苹果和橘子"；剩下的就是"橘子"。' },
+  { category:'horror', diff:'easy',
+    soup:'一个人住酒店，晚上洗澡时听到敲门声。他关了花洒去开门，门外没人。回到浴室继续洗澡，又听到敲门声。反复几次后他意识到了什么，吓出一身冷汗。',
+    answer:'敲门声不是来自房门，而是来自浴室墙壁——隔壁有人在敲墙。他关掉花洒时敲门声停了，是因为隔壁能听到他洗澡的水声，敲墙是想让他安静。但他意识到隔壁房间应该是空房（他入住时酒店说没有其他客人），那敲墙的是谁？' },
+  { category:'brain', diff:'hard',
+    soup:'一个科学家发明了一台可以看到未来的机器，他用了之后把它销毁了。',
+    answer:'他看到未来后意识到：如果人们能看到未来，就会试图改变未来，而改变后的未来又会需要重新观看，形成无休止的循环。更糟糕的是，看到不好的未来会让人绝望，看到好的未来会让人不去努力。所以他选择销毁机器。' },
+  { category:'daily', diff:'medium',
+    soup:'一个人在餐厅点了一碗面，吃了一口就把老板叫来，说"这不是我点的面"。老板说"这就是你点的"。两个人都没说谎。',
+    answer:'他点的确实是一碗面，但上来的是另一种面。他点的是汤面，上来的是拌面（或反过来）。他们说的"面"不是同一个种类，所以都没说谎。' },
+];
+
+// ==================== 海龟汤逻辑 ====================
+const TS = {
+  diff: 'all',
+  cat: 'all',
+  mode: 'random',
+  selectedSoup: null,
+  currentSoup: null,
+  qaList: [],
+  questionCount: 0,
+  pendingQuestion: '',
+  yesCount: 0,
+  noCount: 0,
+  naCount: 0,
+  view: 'host', // 'host' or 'player'
+};
+
+function initTurtleSetup() {
+  // 难度选择
+  document.querySelectorAll('#turtleDiffRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#turtleDiffRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      TS.diff = btn.dataset.diff;
+      if (TS.mode === 'choose') turtleRenderChooseList();
+    };
+  });
+  // 类别选择
+  document.querySelectorAll('#turtleCatRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#turtleCatRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      TS.cat = btn.dataset.cat;
+      if (TS.mode === 'choose') turtleRenderChooseList();
+    };
+  });
+  // 出题方式
+  document.querySelectorAll('#turtleModeRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#turtleModeRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      TS.mode = btn.dataset.tmode;
+      const area = document.getElementById('turtleChooseArea');
+      if (TS.mode === 'choose') {
+        area.classList.remove('hidden');
+        turtleRenderChooseList();
+      } else {
+        area.classList.add('hidden');
+      }
+    };
+  });
+}
+
+function getFilteredSoups() {
+  return TURTLE_SOUPS.filter(s => {
+    if (TS.diff !== 'all' && s.diff !== TS.diff) return false;
+    if (TS.cat !== 'all' && s.category !== TS.cat) return false;
+    return true;
+  });
+}
+
+function turtleRenderChooseList() {
+  const area = document.getElementById('turtleChooseArea');
+  const soups = getFilteredSoups();
+  area.innerHTML = '';
+  if (soups.length === 0) {
+    area.innerHTML = '<div style="text-align:center;color:var(--text-light);padding:20px">没有符合条件的题目</div>';
+    return;
+  }
+  soups.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'soup-preview-card' + (TS.selectedSoup === i ? ' active' : '');
+    const catNames = { classic: '经典', horror: '悬疑', daily: '日常', brain: '脑洞' };
+    const diffNames = { easy: '简单', medium: '中等', hard: '困难' };
+    const diffClass = { easy: 'soup-diff-easy', medium: 'soup-diff-medium', hard: 'soup-diff-hard' };
+    card.innerHTML = `
+      <div class="spc-top">
+        <div class="spc-title">${s.soup}</div>
+      </div>
+      <div class="spc-bottom">
+        <span class="soup-diff-tag ${diffClass[s.diff]}">${diffNames[s.diff]}</span>
+        <span class="spc-category">${catNames[s.category]}</span>
+      </div>
+    `;
+    card.onclick = () => {
+      TS.selectedSoup = (TS.selectedSoup === i) ? null : i;
+      turtleRenderChooseList();
+    };
+    area.appendChild(card);
+  });
+}
+
+function turtleStart() {
+  const soups = getFilteredSoups();
+  if (soups.length === 0) { alert('没有符合条件的题目！'); return; }
+
+  let soup;
+  if (TS.mode === 'choose' && TS.selectedSoup !== null) {
+    soup = soups[TS.selectedSoup];
+  } else {
+    soup = soups[Math.floor(Math.random() * soups.length)];
+  }
+
+  TS.currentSoup = soup;
+  TS.qaList = [];
+  TS.questionCount = 0;
+  TS.pendingQuestion = '';
+  TS.yesCount = 0;
+  TS.noCount = 0;
+  TS.naCount = 0;
+
+  // 选择视角弹窗
+  const choice = prompt('请选择视角：输入 1 = 汤主视角（知道答案，回答问题），输入 2 = 玩家视角（提问猜测）');
+  if (choice === '2') {
+    TS.view = 'player';
+    turtleShowPlayer();
+  } else {
+    TS.view = 'host';
+    turtleShowHost();
+  }
+}
+
+function turtleShowHost() {
+  backToHall();
+  show('turtleGameHost');
+  const s = TS.currentSoup;
+  const diffNames = { easy: '简单', medium: '中等', hard: '困难' };
+  const catNames = { classic: '经典', horror: '悬疑', daily: '日常', brain: '脑洞' };
+  document.getElementById('tHostSoupTitle').textContent = s.soup;
+  document.getElementById('tHostSoupAnswer').textContent = s.answer;
+  document.getElementById('tHostQNum').textContent = TS.questionCount;
+  document.getElementById('tHostQAList').innerHTML = '';
+  document.getElementById('tHostPendingArea').classList.add('hidden');
+}
+
+function turtleShowPlayer() {
+  backToHall();
+  show('turtleGamePlayer');
+  const s = TS.currentSoup;
+  document.getElementById('tPlayerSoupTitle').textContent = s.soup;
+  document.getElementById('tPlayerQNum').textContent = TS.questionCount;
+  document.getElementById('tPlayerQAList').innerHTML = '';
+  document.getElementById('tPlayerInput').value = '';
+}
+
+function turtlePlayerAsk() {
+  const input = document.getElementById('tPlayerInput');
+  const question = input.value.trim();
+  if (!question) return;
+  input.value = '';
+  TS.questionCount++;
+  TS.pendingQuestion = question;
+  document.getElementById('tPlayerQNum').textContent = TS.questionCount;
+
+  // 添加到玩家Q&A列表（等待回答状态）
+  const list = document.getElementById('tPlayerQAList');
+  const item = document.createElement('div');
+  item.className = 'qa-item qa-na';
+  item.innerHTML = `
+    <div class="qa-icon">❓</div>
+    <div class="qa-content">
+      <div class="qa-question">${question}</div>
+      <div class="qa-answer">等待汤主回答...</div>
+    </div>
+  `;
+  item.id = 'pq_' + TS.questionCount;
+  list.appendChild(item);
+  list.scrollTop = list.scrollHeight;
+
+  SoundFX.vote();
+  // 提示玩家将手机交给汤主
+  alert('请将手机交给汤主回答问题');
+  // 切换到汤主视角显示待回答问题
+  turtleShowHostWithPending(question, TS.questionCount);
+}
+
+function turtleShowHostWithPending(question, qNum) {
+  backToHall();
+  show('turtleGameHost');
+  const s = TS.currentSoup;
+  document.getElementById('tHostSoupTitle').textContent = s.soup;
+  document.getElementById('tHostSoupAnswer').textContent = s.answer;
+  document.getElementById('tHostQNum').textContent = TS.questionCount;
+
+  // 显示待回答问题
+  document.getElementById('tHostPendingArea').classList.remove('hidden');
+  document.getElementById('tHostQuestion').textContent = question;
+
+  // 渲染已有Q&A
+  turtleRenderHostQA();
+}
+
+function turtleHostAnswer(type) {
+  const question = TS.pendingQuestion;
+  const answerMap = { yes: '👍 是', no: '👎 不是', na: '🤷 无关' };
+  const classMap = { yes: 'qa-yes', no: 'qa-no', na: 'qa-na' };
+  const iconMap = { yes: '✅', no: '❌', na: '❔' };
+
+  if (type === 'yes') TS.yesCount++;
+  else if (type === 'no') TS.noCount++;
+  else TS.naCount++;
+
+  TS.qaList.push({ question, answer: type });
+  TS.pendingQuestion = '';
+
+  if (type === 'yes') SoundFX.correct();
+  else if (type === 'no') SoundFX.skip();
+  else SoundFX.vote();
+
+  // 隐藏待回答区域
+  document.getElementById('tHostPendingArea').classList.add('hidden');
+  turtleRenderHostQA();
+
+  // 提示交回玩家
+  alert('请将手机交回玩家');
+  turtleShowPlayerWithQA();
+}
+
+function turtleRenderHostQA() {
+  const list = document.getElementById('tHostQAList');
+  list.innerHTML = '';
+  const iconMap = { yes: '✅', no: '❌', na: '❔' };
+  const answerTextMap = { yes: '是', no: '不是', na: '无关' };
+  const classMap = { yes: 'qa-yes', no: 'qa-no', na: 'qa-na' };
+  TS.qaList.forEach((qa, i) => {
+    const item = document.createElement('div');
+    item.className = 'qa-item ' + classMap[qa.answer];
+    item.innerHTML = `
+      <div class="qa-icon">${iconMap[qa.answer]}</div>
+      <div class="qa-content">
+        <div class="qa-question">Q${i+1}: ${qa.question}</div>
+        <div class="qa-answer">${answerTextMap[qa.answer]}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+  list.scrollTop = list.scrollHeight;
+}
+
+function turtleShowPlayerWithQA() {
+  backToHall();
+  show('turtleGamePlayer');
+  document.getElementById('tPlayerSoupTitle').textContent = TS.currentSoup.soup;
+  document.getElementById('tPlayerQNum').textContent = TS.questionCount;
+  document.getElementById('tPlayerInput').value = '';
+
+  // 渲染Q&A列表
+  const list = document.getElementById('tPlayerQAList');
+  list.innerHTML = '';
+  const iconMap = { yes: '✅', no: '❌', na: '❔' };
+  const answerTextMap = { yes: '是', no: '不是', na: '无关' };
+  const classMap = { yes: 'qa-yes', no: 'qa-no', na: 'qa-na' };
+  TS.qaList.forEach((qa, i) => {
+    const item = document.createElement('div');
+    item.className = 'qa-item ' + classMap[qa.answer];
+    item.innerHTML = `
+      <div class="qa-icon">${iconMap[qa.answer]}</div>
+      <div class="qa-content">
+        <div class="qa-question">Q${i+1}: ${qa.question}</div>
+        <div class="qa-answer">${answerTextMap[qa.answer]}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+  list.scrollTop = list.scrollHeight;
+}
+
+function turtlePlayerGuess() {
+  const guess = prompt('请输入你的猜测（汤底）：');
+  if (!guess) return;
+  // 直接揭晓答案
+  turtleReveal(guess);
+}
+
+function turtleRevealFromHost() {
+  turtleReveal(null);
+}
+
+function turtleReveal(playerGuess) {
+  backToHall();
+  show('turtleReveal');
+  const s = TS.currentSoup;
+  const diffNames = { easy: '简单', medium: '中等', hard: '困难' };
+  const catNames = { classic: '经典', horror: '悬疑', daily: '日常', brain: '脑洞' };
+
+  document.getElementById('tRevealAnswer').textContent = s.answer;
+  document.getElementById('tStatYes').textContent = TS.yesCount;
+  document.getElementById('tStatNo').textContent = TS.noCount;
+  document.getElementById('tStatNA').textContent = TS.naCount;
+
+  if (playerGuess) {
+    document.getElementById('tRevealEmoji').textContent = '💡';
+    document.getElementById('tRevealTitle').textContent = '汤底揭晓！';
+    document.getElementById('tRevealSub').textContent = catNames[s.category] + ' · ' + diffNames[s.diff] + ' · 共提问 ' + TS.questionCount + ' 次';
+  } else {
+    document.getElementById('tRevealEmoji').textContent = '📖';
+    document.getElementById('tRevealTitle').textContent = '汤底揭晓！';
+    document.getElementById('tRevealSub').textContent = catNames[s.category] + ' · ' + diffNames[s.diff] + ' · 共提问 ' + TS.questionCount + ' 次';
+  }
+
+  if (TS.questionCount >= 0) fireConfetti();
+  SoundFX.correct();
+}
+
+// ==================== 真心话大冒险题库 ====================
+const TOD_QUESTIONS = {
+  truth: {
+    mild: [
+      '你最近一次说谎是什么时候？说了什么？',
+      '你手机里最不想让人看到的是什么？',
+      '你最害怕什么？',
+      '你最近一次哭是因为什么？',
+      '你觉得在座谁最好看？',
+      '你最想去哪个地方旅行？为什么？',
+      '你小时候最尴尬的经历是什么？',
+      '你最近在追什么剧/综艺？',
+      '你有什么小癖好？',
+      '你最近一次心动是什么时候？',
+      '你最喜欢自己身体的哪个部位？',
+      '你最近买的最贵的东西是什么？',
+      '你有没有偷偷关注某个人的社交账号？',
+      '你觉得在座谁最有魅力？',
+      '你最近一次尴尬到想消失是什么时候？',
+      '你的初恋是什么时候？',
+      '你有没有对朋友隐瞒过什么事？',
+      '你洗澡时会做什么奇怪的事？',
+      '你最近一次吃醋是什么时候？',
+      '你有没有假装没看到别人的消息？',
+    ],
+    spicy: [
+      '你暗恋过几个人？分别是谁？',
+      '你做过最撩的事是什么？',
+      '你有没有在喜欢一个人时做过很傻的事？',
+      '你觉得在座谁最可能是你男/女朋友的类型？',
+      '你最后一次想亲谁？',
+      '你有没有因为某个人失眠过？',
+      '说一件你从没告诉过别人的秘密',
+      '你最想和在座的谁单独待一天？',
+      '你有没有偷偷翻过对象的手机？',
+      '你做过最大胆的表白是什么？',
+      '你有没有同时喜欢过两个人？',
+      '你发过最后悔的消息是什么？',
+      '你有没有为了见谁特意打扮过？',
+      '你被拒绝过吗？当时什么感受？',
+      '你有没有对朋友的对象动过心？',
+      '你做过最疯狂的追星/追人的事是什么？',
+      '你手机里有没有不想让别人看到的聊天记录？',
+      '你有没有说梦话被听到？说了什么？',
+      '你做过最社死的事是什么？',
+      '你有没有偷偷写过情书？给谁的？',
+    ],
+    extreme: [
+      '说出你手机里最近删掉的一条聊天记录的内容',
+      '你现在最想对谁说一句平时不敢说的话？说什么？',
+      '你做过最对不起别人的事是什么？',
+      '你有没有背叛过朋友的信任？具体说说',
+      '你最不想让父母知道的一件事是什么？',
+      '你有没有在背后说过在场某个人的坏话？',
+      '你做过最渣的事是什么？',
+      '你觉得你最大的缺点是什么？举一个伤害了别人的例子',
+      '你有没有假装喜欢某个人？为什么？',
+      '你最后悔没有做的一件事是什么？',
+      '你有没有偷偷做过对不起现任的事（包括心里）？',
+      '你觉得自己最虚伪的一面是什么？',
+      '你有没有骗过最亲近的人？什么事？',
+      '你现在心里藏着什么最大的秘密？',
+      '你有没有做过让自己良心不安的事？',
+      '你最嫉妒谁？为什么？',
+      '你做过最不道德的事是什么？',
+      '你有没有在关键时刻出卖过朋友？',
+      '你有没有做过法律灰色地带的事？',
+      '你最想穿越回去改变的一个决定是什么？',
+    ],
+  },
+  dare: {
+    mild: [
+      '模仿一个动物叫30秒',
+      '给在座的一个人做一个鬼脸合影',
+      '用最撩的语气说"今晚月色真美"',
+      '学僵尸走路绕场一圈',
+      '做一个最丑的表情保持10秒',
+      '用方言说一句台词',
+      '给右边的人捶背30秒',
+      '闭眼让别人在你手上画画',
+      '模仿一个在场的人说话',
+      '做一个瑜伽动作保持15秒',
+      '唱一首歌的副歌部分',
+      '和左边的人对视10秒不许笑',
+      '说三个绕口令',
+      '做一个自拍发到群里',
+      '模仿一个经典广告台词',
+      '用肢体语言比划你最喜欢的电影',
+      '闭眼摸一个人的脸猜是谁',
+      '站起来跳一段即兴舞蹈',
+      '用最甜的声音叫一个人的名字',
+      '表演一段默剧让大家猜',
+    ],
+    spicy: [
+      '和在座的异性（或指定人）十指相扣30秒',
+      '给左边的人一个公主抱（或尝试）',
+      '用情话撩右边的人30秒',
+      '闭上眼睛，让在座的人给你涂口红/画脸',
+      '打电话给一个朋友说"我想你了"',
+      '模仿壁咚对面的人',
+      '用最深情的眼神看对面的人1分钟',
+      '发一条朋友圈"我恋爱了"（5分钟后删）',
+      '让在座的人翻你最近3条聊天记录',
+      '闭着眼让别人喂你吃东西',
+      '亲吻左边的人的手背',
+      '用撒娇的语气念一段绕口令',
+      '让你右边的人在你脸上画一个图案',
+      '含一口水念一段话不能洒',
+      '表演一段偶像剧经典桥段',
+      '抱着某个人转一圈',
+      '对某个人深情说3句不同的情话',
+      '让在座的人给你取一个外号用一整晚',
+      '蒙眼猜摸到的是谁的手',
+      '把你手机壁纸换成在座某人的照片',
+    ],
+    extreme: [
+      '把手机交给在场的人30秒，他们可以发任意一条消息',
+      '闭眼让在场的人投票决定你要做一件事（必须做）',
+      '打给你通讯录第3个人说"我喜欢你"',
+      '发一条表白动态到社交平台（至少保留1小时）',
+      '让在场的人翻你相册1分钟',
+      '给你前任发一条消息（内容在场人决定）',
+      '在群里发一条语音说"我刚才说了谎"',
+      '让你左边的人给你换一个社交头像（保持1天）',
+      '闭眼在场人可以问你一个问题必须如实回答',
+      '在街上/阳台大喊一句指定的话',
+      '把你最近一张自拍发到群里',
+      '让在场的人拍你做一个超丑表情的视频',
+      '给在场最不熟的人一个拥抱',
+      '当众朗读你最近一条搜索记录',
+      '让在场的人给你化妆（只准用身边现有的）',
+      '把手机解锁交给在场人30秒',
+      '闭眼让在场人在你手上写一个字猜不出就罚',
+      '做20个俯卧撑/深蹲',
+      '在社交平台发一段即兴rap（至少4句）',
+      '让在场人往你脸上抹奶油/水',
+    ],
+  }
+};
+
+// ==================== 真心话大冒险逻辑 ====================
+const TOD = {
+  level: 'mild',
+  players: 4,
+  playerNames: [],
+  customTruth: [],
+  customDare: [],
+  round: 0,
+  currentPlayerIdx: 0,
+  selectedPlayerIdx: 0,
+  isCustom: false,
+  usedTruth: new Set(),
+  usedDare: new Set(),
+  spinning: false,
+};
+
+const TOD_COLORS = [
+  '#6c5ce7','#0984e3','#00b894','#fdcb6e',
+  '#e17055','#d63031','#e84393','#00cec9',
+  '#a29bfe','#55efc4','#fab1a0','#74b9ff',
+];
+
+function initTodSetup() {
+  document.querySelectorAll('#todLevelRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#todLevelRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      TOD.level = btn.dataset.level;
+    };
+  });
+  document.querySelectorAll('#todPlayersRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#todPlayersRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      TOD.players = parseInt(btn.dataset.p);
+    };
+  });
+  // Custom toggle
+  document.getElementById('todCustomToggle').onclick = () => {
+    TOD.isCustom = !TOD.isCustom;
+    document.getElementById('todCustomSwitch').classList.toggle('on', TOD.isCustom);
+    ['todCustomTruth','todCustomDare'].forEach(id => {
+      const el = document.getElementById(id);
+      if (TOD.isCustom) { el.classList.remove('hide'); el.classList.add('show'); }
+      else { el.classList.remove('show'); el.classList.add('hide'); }
+    });
+  };
+}
+
+function todBuildSpinner() {
+  const spinner = document.getElementById('todSpinner');
+  const n = TOD.players;
+  const anglePerSlice = 360 / n;
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const startAngle = i * anglePerSlice;
+    const color = TOD_COLORS[i % TOD_COLORS.length];
+    const name = TOD.playerNames[i] || (i+1)+'号';
+    // Build slice as a conic-gradient sector
+    html += `<div class="slice" style="transform:rotate(${startAngle}deg)">
+      <div class="slice-content" style="transform:rotate(${anglePerSlice/2}deg) translateX(${n<=4?80:90}px)">${name}</div>
+    </div>`;
+  }
+  // Use conic-gradient for the spinner background
+  let stops = [];
+  for (let i = 0; i < n; i++) {
+    const pct = (i / n) * 100;
+    const nextPct = ((i + 1) / n) * 100;
+    stops.push(`${TOD_COLORS[i % TOD_COLORS.length]} ${pct}% ${nextPct}%`);
+  }
+  spinner.style.background = `conic-gradient(${stops.join(',')})`;
+  spinner.innerHTML = html;
+  // Reset rotation
+  spinner.style.transform = 'rotate(0deg)';
+}
+
+function todStart() {
+  currentGameType = 'tod';
+  TOD.round = 0;
+  TOD.currentPlayerIdx = 0;
+  TOD.usedTruth.clear();
+  TOD.usedDare.clear();
+  TOD.spinning = false;
+
+  // Parse player names
+  const raw = document.getElementById('todPlayerNames').value.trim();
+  if (raw) {
+    TOD.playerNames = raw.split(/[,，、\s]+/).map(s=>s.trim()).filter(s=>s);
+    TOD.players = Math.max(2, TOD.playerNames.length);
+  } else {
+    TOD.playerNames = [];
+    for (let i = 0; i < TOD.players; i++) TOD.playerNames.push((i+1)+'号');
+  }
+
+  // Parse custom questions
+  TOD.customTruth = [];
+  TOD.customDare = [];
+  if (TOD.isCustom) {
+    const truthRaw = document.getElementById('todCustomTruth').value.trim();
+    const dareRaw = document.getElementById('todCustomDare').value.trim();
+    if (truthRaw) TOD.customTruth = truthRaw.split('\n').map(s=>s.trim()).filter(s=>s);
+    if (dareRaw) TOD.customDare = dareRaw.split('\n').map(s=>s.trim()).filter(s=>s);
+  }
+
+  const levelNames = { mild:'温和', spicy:'刺激', extreme:'炸裂' };
+  document.getElementById('todLevelTag').textContent = levelNames[TOD.level];
+
+  backToHall();
+  show('todGame');
+  todBuildSpinner();
+  document.getElementById('todResultCard').classList.add('hidden');
+  document.getElementById('todSpinBtn').classList.remove('disabled');
+  document.getElementById('todSpinBtn').textContent = '转!';
+  document.getElementById('todRoundNum').textContent = '1';
+}
+
+function todSpin() {
+  if (TOD.spinning) return;
+  TOD.spinning = true;
+  const btn = document.getElementById('todSpinBtn');
+  btn.classList.add('disabled');
+  btn.textContent = '...';
+  document.getElementById('todResultCard').classList.add('hidden');
+
+  const spinner = document.getElementById('todSpinner');
+  const n = TOD.players;
+  const anglePerSlice = 360 / n;
+
+  // Pick random player
+  const targetIdx = Math.floor(Math.random() * n);
+  TOD.selectedPlayerIdx = targetIdx;
+
+  // Calculate final angle: pointer is at top (0deg), spinner rotates clockwise
+  // Target slice center should end up at the top
+  const targetAngle = targetIdx * anglePerSlice + anglePerSlice / 2;
+  const extraRotations = 5 + Math.floor(Math.random() * 3); // 5-7 full rotations
+  const finalAngle = extraRotations * 360 + (360 - targetAngle);
+
+  spinner.classList.add('spinning');
+  spinner.style.transform = `rotate(${finalAngle}deg)`;
+
+  SoundFX.start();
+
+  setTimeout(() => {
+    TOD.spinning = false;
+    btn.classList.remove('disabled');
+    btn.textContent = '转!';
+    spinner.classList.remove('spinning');
+
+    const name = TOD.playerNames[targetIdx];
+    document.getElementById('todTarget').textContent = '🎯 ' + name;
+    SoundFX.correct();
+  }, 4200);
+}
+
+function todChoose(type) {
+  const level = TOD.level;
+  let pool;
+
+  if (type === 'truth') {
+    pool = [...TOD_QUESTIONS.truth[level]];
+    if (TOD.customTruth.length > 0) pool.push(...TOD.customTruth);
+    // Filter out used
+    pool = pool.filter((q, i) => !TOD.usedTruth.has(q));
+    if (pool.length === 0) { TOD.usedTruth.clear(); pool = [...TOD_QUESTIONS.truth[level]]; if (TOD.customTruth.length > 0) pool.push(...TOD.customTruth); }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    TOD.usedTruth.add(chosen);
+
+    document.getElementById('todTypeBadge').textContent = '💬 真心话';
+    document.getElementById('todTypeBadge').className = 'tod-type-badge tod-type-truth';
+    document.getElementById('todContent').textContent = chosen;
+  } else {
+    pool = [...TOD_QUESTIONS.dare[level]];
+    if (TOD.customDare.length > 0) pool.push(...TOD.customDare);
+    pool = pool.filter((q, i) => !TOD.usedDare.has(q));
+    if (pool.length === 0) { TOD.usedDare.clear(); pool = [...TOD_QUESTIONS.dare[level]]; if (TOD.customDare.length > 0) pool.push(...TOD.customDare); }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    TOD.usedDare.add(chosen);
+
+    document.getElementById('todTypeBadge').textContent = '🔥 大冒险';
+    document.getElementById('todTypeBadge').className = 'tod-type-badge tod-type-dare';
+    document.getElementById('todContent').textContent = chosen;
+  }
+
+  document.getElementById('todResultCard').classList.remove('hidden');
+  if (type === 'truth') SoundFX.correct();
+  else SoundFX.start();
+}
+
+function todNext() {
+  TOD.round++;
+  document.getElementById('todRoundNum').textContent = TOD.round + 1;
+  document.getElementById('todResultCard').classList.add('hidden');
+}
+
+// ==================== 数字炸弹逻辑 ====================
+const BOMB = {
+  range: 100,
+  players: 3,
+  playerNames: [],
+  secret: 0,
+  low: 1,
+  high: 100,
+  currentPlayerIdx: 0,
+  log: [],
+  gameOver: false,
+};
+
+function initBombSetup() {
+  document.querySelectorAll('#bombRangeRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#bombRangeRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      BOMB.range = parseInt(btn.dataset.range);
+    };
+  });
+  document.querySelectorAll('#bombPlayersRow .opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#bombPlayersRow .opt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      BOMB.players = parseInt(btn.dataset.p);
+    };
+  });
+}
+
+function bombStart() {
+  currentGameType = 'bomb';
+  BOMB.low = 1;
+  BOMB.high = BOMB.range;
+  BOMB.secret = Math.floor(Math.random() * BOMB.range) + 1;
+  BOMB.currentPlayerIdx = 0;
+  BOMB.log = [];
+  BOMB.gameOver = false;
+
+  // Parse player names
+  const raw = document.getElementById('bombPlayerNames').value.trim();
+  if (raw) {
+    BOMB.playerNames = raw.split(/[,，、\s]+/).map(s=>s.trim()).filter(s=>s);
+    BOMB.players = Math.max(2, BOMB.playerNames.length);
+  } else {
+    BOMB.playerNames = [];
+    for (let i = 0; i < BOMB.players; i++) BOMB.playerNames.push((i+1)+'号');
+  }
+
+  backToHall();
+  show('bombGame');
+  bombRender();
+}
+
+function bombRender() {
+  document.getElementById('bombLow').textContent = BOMB.low;
+  document.getElementById('bombHigh').textContent = BOMB.high;
+  document.getElementById('bombRangeText').textContent = BOMB.low + '-' + BOMB.high;
+  document.getElementById('bombInput').value = '';
+  document.getElementById('bombInput').min = BOMB.low;
+  document.getElementById('bombInput').max = BOMB.high;
+  document.getElementById('bombInput').placeholder = BOMB.low + ' ~ ' + BOMB.high;
+  document.getElementById('bombInput').focus();
+
+  // Player indicator
+  const indicator = document.getElementById('bombPlayerIndicator');
+  indicator.innerHTML = '';
+  for (let i = 0; i < BOMB.players; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'bomb-player-dot';
+    if (i === BOMB.currentPlayerIdx) dot.classList.add('active');
+    dot.textContent = BOMB.playerNames[i];
+    indicator.appendChild(dot);
+  }
+
+  // Log
+  const logEl = document.getElementById('bombLog');
+  logEl.innerHTML = '';
+  BOMB.log.forEach(entry => {
+    const item = document.createElement('div');
+    item.className = 'bomb-log-item ' + (entry.boom ? 'boom' : 'safe');
+    item.innerHTML = `<span class="bl-player">${entry.player}</span> 猜了 <span class="bl-num">${entry.num}</span> ${entry.boom ? '💥 BOOM!' : (entry.dir === 'up' ? '↑ 范围缩小' : '↓ 范围缩小')}`;
+    logEl.appendChild(item);
+  });
+  logEl.scrollTop = logEl.scrollHeight;
+
+  // Bomb emoji animation
+  const emoji = document.getElementById('bombEmoji');
+  emoji.classList.remove('tick','explode');
+  void emoji.offsetWidth;
+  emoji.classList.add('tick');
+}
+
+function bombGuess() {
+  if (BOMB.gameOver) return;
+  const input = document.getElementById('bombInput');
+  const num = parseInt(input.value);
+  if (isNaN(num) || num < BOMB.low || num > BOMB.high) {
+    alert('请输入 ' + BOMB.low + ' 到 ' + BOMB.high + ' 之间的数字');
+    return;
+  }
+
+  const playerName = BOMB.playerNames[BOMB.currentPlayerIdx];
+
+  if (num === BOMB.secret) {
+    // BOOM!
+    BOMB.gameOver = true;
+    BOMB.log.push({ player: playerName, num, boom: true });
+    SoundFX.gameOver();
+
+    // Explode animation
+    const emoji = document.getElementById('bombEmoji');
+    emoji.classList.remove('tick');
+    emoji.classList.add('explode');
+
+    setTimeout(() => {
+      hide('bombGame');
+      show('bombExplode');
+      document.getElementById('bombExplodeTitle').textContent = playerName + ' 踩到炸弹了！';
+      document.getElementById('bombExplodeSub').textContent = '炸弹数字是 ' + BOMB.secret + '，' + playerName + ' 被炸了！接受惩罚吧 💥';
+      document.getElementById('bombExplodeNum').textContent = BOMB.secret;
+      fireConfetti();
+    }, 1000);
+    return;
+  }
+
+  // Safe - narrow the range
+  let dir;
+  if (num < BOMB.secret) {
+    BOMB.low = num + 1;
+    dir = 'up';
+  } else {
+    BOMB.high = num - 1;
+    dir = 'down';
+  }
+
+  BOMB.log.push({ player: playerName, num, boom: false, dir });
+  SoundFX.vote();
+
+  // Next player
+  BOMB.currentPlayerIdx = (BOMB.currentPlayerIdx + 1) % BOMB.players;
+  bombRender();
+}
+
+// ==================== 初始化 ====================
+function init(){
+  initGuessSetup();
+  initRelaySetup();
+  initUCSetup();
+  initTurtleSetup();
+  initTodSetup();
+  initBombSetup();
+}
+init();
+</script>
+</body>
+</html>
